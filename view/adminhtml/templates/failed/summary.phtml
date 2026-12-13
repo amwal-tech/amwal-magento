@@ -1,0 +1,18 @@
+<?php
+/** @var \Amwal\Payments\Block\Adminhtml\Failed\Summary $block */
+$f = $block->getFigures();
+?>
+<style>
+.amwal-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; margin: 0 0 2rem; }
+.amwal-sum__card { padding: 1.2rem 1.6rem; background: #fff; border: 1px solid #e3e3e3; border-radius: 4px; }
+.amwal-sum__label { display: block; font-size: 1.2rem; color: #757575; }
+.amwal-sum__value { display: block; margin-top: .4rem; font-size: 2.2rem; font-weight: 600; color: #303030; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amwal-sum__note { display: block; margin-top: .2rem; font-size: 1.1rem; color: #9a9a9a; }
+@media (max-width: 900px) { .amwal-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<div class="amwal-sum">
+    <div class="amwal-sum__card"><span class="amwal-sum__label"><?= $block->escapeHtml(__('Unpaid attempts, 7 days')) ?></span><span class="amwal-sum__value"><?= (int)$f['unpaid'] ?></span></div>
+    <div class="amwal-sum__card"><span class="amwal-sum__label"><?= $block->escapeHtml(__('Paid later')) ?></span><span class="amwal-sum__value"><?= (int)$f['recovered'] ?></span><span class="amwal-sum__note"><?= $block->escapeHtml(__('Shopper came back and paid')) ?></span></div>
+    <div class="amwal-sum__card"><span class="amwal-sum__label"><?= $block->escapeHtml(__('Follow up now')) ?></span><span class="amwal-sum__value"><?= (int)$f['hot'] ?> <small style="font-size:1.3rem;color:#757575">&middot; <?= $block->escapeHtml(number_format((float)$f['hot_value'], 2)) ?> SAR</small></span><span class="amwal-sum__note"><?= $block->escapeHtml(__('Last 24 hours, not paid yet')) ?></span></div>
+    <div class="amwal-sum__card"><span class="amwal-sum__label"><?= $block->escapeHtml(__('Older than 24 hours')) ?></span><span class="amwal-sum__value"><?= (int)$f['old'] ?></span><span class="amwal-sum__note"><?= $block->escapeHtml(__('Less likely to come back')) ?></span></div>
+</div>

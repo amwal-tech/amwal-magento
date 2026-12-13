@@ -1,0 +1,39 @@
+name: Lint
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+      - name: composer.json is valid
+        run: composer validate --no-check-lock --no-check-version
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: XML well-formed
+        run: |
+          sudo apt-get update && sudo apt-get install -y libxml2-utils
+          find etc view -name '*.xml' -print0 | xargs -0 xmllint --noout
+      - name: Translation file parses
+        run: |
+          php -r '$h = fopen("i18n/ar_SA.csv", "r"); $n = 0; while (($r = fgetcsv($h, 0, ",", "\"", "")) !== false) { $n++; if (count($r) !== 2) { fwrite(STDERR, "ar_SA.csv line $n: expected 2 columns\n"); exit(1); } }'

@@ -1,0 +1,31 @@
+<?php
+/** @var \Amwal\Payments\Block\Success\Purchase $block */
+$purchase = $block->getPurchase();
+if ($purchase === null) {
+    return;
+}
+$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+?>
+<script>
+(function () {
+    var id = <?= /* @noEscape */ json_encode($purchase['id'], $flags) ?>,
+        event = <?= /* @noEscape */ json_encode($purchase['event'], $flags) ?>,
+        key = 'amwal_ga_purchase_' + event.transaction_id;
+
+    try {
+        if (window.localStorage.getItem(key)) { return; }       // once per order, even after a reload
+        window.localStorage.setItem(key, '1');
+    } catch (e) {}
+    if (!window.gtag) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+        document.head.appendChild(s);
+    }
+    window.gtag('config', id, {send_page_view: false});
+    window.gtag('event', 'purchase', event);
+})();
+</script>

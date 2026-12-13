@@ -1,51 +1,33 @@
 <?xml version="1.0"?>
 <csp_whitelist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Csp:etc/csp_whitelist.xsd">
     <policies>
+        <!-- Payment happens on the Amwal hosted page: a full redirect, or an iframe in pop-up mode
+             (frame-src). The promotional installment widget (<amwal-widget>) loads scripts and images.
+             TODO: replace the wildcard with the exact widget hosts once confirmed with Amwal. -->
         <policy id="script-src">
             <values>
-                <value id="amwal-lib-base" type="host">https://cdn.jsdelivr.net</value>
-                <value id="amwal-other-base" type="host">https://cdnjs.cloudflare.com</value>
-                <value id="amwal" type="host">*.amwal.tech</value>
-                <value id="amwal-dev" type="host">*.amwal.dev</value>
-                <value id="unpkg" type="host">https://unpkg.com</value>
-                <value id="oppwa" type="host">https://eu-test.oppwa.com</value>
-                <value id="ppipe" type="host">https://test.ppipe.net</value>
-                <value id="shpf-base" type="host">https://secure.iframe.com</value>
-                <value id="iframe" type="host">https://iframe.com</value>
-                <value id="sentry" type="host">*.sentry.io</value>
+                <value id="amwal-widget" type="host">*.amwal.tech</value>
+                <value id="amwal-widget-dev" type="host">*.amwal.dev</value>
+                <value id="amwal-widget-cdn" type="host">cdn.jsdelivr.net</value>
             </values>
         </policy>
         <policy id="frame-src">
             <values>
-                <value id="amwal-lib-base" type="host">https://cdn.jsdelivr.net</value>
-                <value id="amwal-other-base" type="host">https://cdnjs.cloudflare.com</value>
-                <value id="amwal" type="host">*.amwal.tech</value>
-                <value id="amwal-dev" type="host">*.amwal.dev</value>
-                <value id="unpkg" type="host">https://unpkg.com</value>
-                <value id="oppwa" type="host">https://eu-test.oppwa.com</value>
-                <value id="ppipe" type="host">https://test.ppipe.net</value>
-                <value id="ppipe" type="host">https://eu-test.ppipe.net</value>
-                <value id="shpf-base" type="host">https://secure.iframe.com</value>
-                <value id="iframe" type="host">https://iframe.com</value>
+                <value id="amwal-pay" type="host">*.amwal.tech</value>
+                <value id="amwal-pay-dev" type="host">*.amwal.dev</value>
             </values>
         </policy>
         <policy id="connect-src">
             <values>
-                <value id="amwal" type="host">*.amwal.tech</value>
-                <value id="amwal-dev" type="host">*.amwal.dev</value>
-                <value id="unpkg" type="host">https://unpkg.com</value>
-                <value id="sentry-ingest" type="host">*.sentry.io</value>
-                <value id="sentry-ingest-us" type="host">*.ingest.us.sentry.io</value>
+                <value id="amwal-widget-cdn" type="host">cdn.jsdelivr.net</value>
+                <value id="amwal-api" type="host">*.amwal.tech</value>
+                <value id="amwal-api-dev" type="host">*.amwal.dev</value>
             </values>
         </policy>
-        <policy id="style-src">
+        <policy id="img-src">
             <values>
-                <value id="googleapis-fonts" type="host">*.googleapis.com</value>
-            </values>
-        </policy>
-        <policy id="font-src">
-            <values>
-                <value id="googleapis-fonts" type="host">*.gstatic.com</value>
+                <value id="amwal-img" type="host">*.amwal.tech</value>
+                <value id="amwal-img-dev" type="host">*.amwal.dev</value>
             </values>
         </policy>
     </policies>

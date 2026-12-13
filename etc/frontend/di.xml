@@ -1,9 +1,12 @@
 <?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\App\Response\HeaderProvider\XFrameOptions">
+        <plugin name="amwal_allow_return_page_framing" type="Amwal\Payments\Plugin\Response\AllowReturnPageFraming"/>
+    </type>
     <type name="Magento\Checkout\Model\CompositeConfigProvider">
         <arguments>
             <argument name="configProviders" xsi:type="array">
-                <item name="amwal_payments_config_provider" xsi:type="object">Amwal\Payments\Model\Config\Checkout\ConfigProvider</item>
+                <item name="amwal_payments_config_provider" xsi:type="object">Amwal\Payments\Model\Ui\ConfigProvider</item>
             </argument>
         </arguments>
     </type>

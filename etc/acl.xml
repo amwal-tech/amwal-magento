@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Amwal_Payments::config" title="Amwal Payments Configuration" sortOrder="100"/>
+                <resource id="Amwal_Payments::insights" title="Amwal insights" sortOrder="100"/>
+                <resource id="Amwal_Payments::failed" title="Amwal payment attempts" sortOrder="101"/>
+            </resource>
+        </resources>
+    </acl>
+</config>

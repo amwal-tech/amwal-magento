@@ -1,0 +1,14 @@
+/*
+ * The widget's "Learn more" modal keeps the phone-style card, but is as tall as the screen allows
+ * instead of shrinking to its content. The selectors outrank the component's own (it injects its
+ * styles at runtime, with !important), hence the extra class.
+ */
+html body div[data-amwal-modal="true"].amwal-modal-overlay div[data-amwal-content="true"].amwal-modal-container.force-mobile {
+    height: 92vh !important;
+    max-height: 92vh !important;
+}
+html body div[data-amwal-modal="true"].amwal-modal-overlay div[data-amwal-content="true"].amwal-modal-container.force-mobile .amwal-widget-iframe {
+    min-height: 0 !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+}
