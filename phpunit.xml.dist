@@ -1,32 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.5/phpunit.xsd"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
          colors="true"
-         columns="max"
-         verbose="true"
-         bootstrap="../../../dev/tests/unit/framework/bootstrap.php">
+         bootstrap="Test/Unit/bootstrap.php">
 
-    <coverage processUncoveredFiles="true">
+    <source>
         <include>
-            <directory suffix=".php">../../../app/code/*</directory>
-            <directory suffix=".php">../../../vendor/amwal/payments</directory>
+            <directory suffix=".php">.</directory>
         </include>
         <exclude>
-            <directory>../../../app/code/*/*/Test</directory>
-            <directory>../../../vendor/amwal/payments/Test</directory>
+            <directory>Test</directory>
         </exclude>
-    </coverage>
+    </source>
 
-    <!-- Test suites definition -->
     <testsuites>
-        <testsuite name="Amwal Payments Unit Tests">
-            <directory suffix="Test.php">../../../vendor/amwal/payments/Test/Unit</directory>
+        <testsuite name="Amwal Payments V2 Unit Tests">
+            <directory suffix="Test.php">Test/Unit</directory>
         </testsuite>
     </testsuites>
 
     <php>
         <ini name="memory_limit" value="-1"/>
         <ini name="date.timezone" value="Asia/Riyadh"/>
-        <ini name="xdebug.max_nesting_level" value="200"/>
     </php>
 </phpunit>

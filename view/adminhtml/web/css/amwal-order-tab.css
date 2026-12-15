@@ -3,17 +3,17 @@
    =================================================================== */
 
 :root {
-    --amwal-brand: #128c4b;
-    --amwal-brand-light: #e8f5ee;
-    --amwal-brand-border: #ccead9;
-    --amwal-brand-dark: #0f5532;
-    --amwal-ink: #1a1a2e;
-    --amwal-muted: #6b7280;
-    --amwal-bg: #f9fafb;
+    --amwal-brand: #514943;
+    --amwal-brand-light: #f1eeeb;
+    --amwal-brand-border: #e6e3dc;
+    --amwal-brand-dark: #302b27;
+    --amwal-ink: #303030;
+    --amwal-muted: #757575;
+    --amwal-bg: #faf9f8;
     --amwal-card: #ffffff;
-    --amwal-border: #e5e7eb;
-    --amwal-radius: 8px;
-    --amwal-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --amwal-border: #e6e6e6;
+    --amwal-radius: 10px;
+    --amwal-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     --amwal-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
 }
 
@@ -31,7 +31,7 @@
     justify-content: space-between;
     gap: 20px;
     padding: 20px 24px;
-    background: linear-gradient(135deg, var(--amwal-brand-light) 0%, #ffffff 100%);
+    background: #ffffff;
     border: 1px solid var(--amwal-brand-border);
     border-radius: var(--amwal-radius);
     margin-bottom: 24px;
@@ -720,3 +720,92 @@
     display: inline-block;
 }
 
+
+.amwal-kv-note { margin-left: .8rem; color: #888; font-size: 1.2rem; }
+
+/* ===================================================================
+   Redesign: hero, sync strip, facts, two-column grid, amounts, activity
+   =================================================================== */
+
+.amwal-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; background: #fff; border: 1px solid var(--amwal-border); box-shadow: var(--amwal-shadow); border-radius: var(--amwal-radius); }
+.amwal-hero .amwal-logo { display: block; height: 24px; width: auto; margin-bottom: 12px; }
+.amwal-hero__amount { font-size: 34px; font-weight: 700; letter-spacing: -.5px; line-height: 1.1; }
+.amwal-hero__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.amwal-hero__method { font-size: 13px; color: var(--amwal-muted); }
+.amwal-hero__card { font-family: monospace; font-size: 12px; background: #fff; border: 1px solid var(--amwal-border); border-radius: 6px; padding: 2px 8px; }
+.amwal-hero__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+.amwal-sync { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 18px; border: 1px solid; border-radius: var(--amwal-radius); }
+.amwal-sync--ok { background: #ecfdf3; border-color: #b7ebcb; color: #14653a; }
+.amwal-sync--warn { background: #fffbeb; border-color: #f6dc92; color: #8a5a00; }
+.amwal-sync--error { background: #fef2f2; border-color: #f5c2c2; color: #a12b1d; }
+.amwal-sync__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; }
+.amwal-sync--ok .amwal-sync__icon { background: #2e9e53; }
+.amwal-sync--warn .amwal-sync__icon { background: #d99a00; }
+.amwal-sync--error .amwal-sync__icon { background: #c0392b; }
+.amwal-sync__title { font-weight: 600; }
+.amwal-sync__detail { font-size: 12.5px; opacity: .85; }
+
+.amwal-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0 24px; }
+.amwal-fact { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 16px; background: #fff; border: 1px solid var(--amwal-border); border-radius: var(--amwal-radius); }
+.amwal-fact__label { font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--amwal-muted); }
+.amwal-fact__value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; word-break: break-all; }
+.amwal-fact__value--mono { font-family: monospace; font-size: 12px; font-weight: 500; }
+.amwal-fact__note { font-size: 12px; color: var(--amwal-muted); }
+.amwal-copy { padding: 1px 8px; font-size: 11px; border: 1px solid var(--amwal-border); border-radius: 4px; background: #f9fafb; color: var(--amwal-muted); cursor: pointer; }
+.amwal-copy:hover { background: #f0f0f0; color: var(--amwal-ink); }
+
+.amwal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+.amwal-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.amwal-stack .amwal-section, .amwal-rows .amwal-section { margin-bottom: 0; }
+.amwal-rows { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 1400px) { .amwal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .amwal-grid { grid-template-columns: minmax(0, 1fr); } }
+.amwal-subhead { margin: 16px 0 4px; border-top: 1px solid var(--amwal-border); }
+.amwal-stack .amwal-two-col { grid-template-columns: minmax(0, 1fr); }
+
+.amwal-amounts { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.amwal-financial-row--minus .amwal-financial-row__value, .amwal-financial-row--discount .amwal-financial-row__value { color: #b45309; }
+.amwal-financial-row--total { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--amwal-border); font-weight: 700; }
+.amwal-amounts__note { margin-top: 12px; padding: 8px 12px; background: #fffbeb; border-radius: 6px; color: #8a5a00; font-size: 12.5px; }
+
+.amwal-timeline { margin: 0; padding: 4px 0 0 8px; list-style: none; border-left: 2px solid var(--amwal-border); }
+.amwal-timeline__item { position: relative; padding: 0 0 16px 18px; }
+.amwal-timeline__item::before { content: ""; position: absolute; left: -15px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; box-shadow: 0 0 0 3px #fff; }
+.amwal-timeline__item--step::before { background: #514943; }
+.amwal-timeline__item--ok::before { background: #2e9e53; }
+.amwal-timeline__item--warn::before { background: #d99a00; }
+.amwal-timeline__item--error::before { background: #c0392b; }
+.amwal-timeline__title { font-weight: 600; font-size: 13px; }
+.amwal-timeline__time { font-size: 12px; color: var(--amwal-muted); }
+.amwal-timeline__detail { margin-top: 2px; font-size: 12px; color: #555; word-break: break-word; }
+
+@media (max-width: 1100px) {
+    .amwal-grid { grid-template-columns: 1fr; }
+    .amwal-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .amwal-hero { flex-direction: column; align-items: flex-start; }
+    .amwal-amounts { grid-template-columns: 1fr; }
+}
+.amwal-fact__value .amwal-kv-note { margin-left: 0; font-size: 12px; font-weight: 400; }
+
+.amwal-journey { margin: 0 0 16px; padding: 16px 20px; background: #fff; border: 1px solid var(--amwal-border); border-radius: var(--amwal-radius); box-shadow: var(--amwal-shadow); }
+.amwal-journey__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.amwal-journey__title { margin: 0; font-size: 14px; font-weight: 600; }
+.amwal-journey__sum { font-size: 12px; color: var(--amwal-muted); }
+.amwal-stepper { display: flex; margin: 0; padding: 0; list-style: none; }
+.amwal-stepper__step { position: relative; flex: 1 1 0; min-width: 0; text-align: center; color: #9ca3af; }
+.amwal-stepper__step:not(:last-child)::after { content: ""; position: absolute; top: 11px; left: 50%; width: 100%; height: 2px; background: #e5e7eb; }
+.amwal-stepper__step.is-done:not(:last-child)::after { background: #b7dfc4; }
+.amwal-stepper__dot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0 auto 6px; font-size: 13px; font-weight: 700; border-radius: 50%; background: #f1f1ef; }
+.amwal-stepper__step.is-done .amwal-stepper__dot { color: #1f7a3a; background: #e6f4ea; }
+.amwal-stepper__step.is-warn .amwal-stepper__dot { color: #8a5a00; background: #fdf1d6; }
+.amwal-stepper__label { display: block; font-size: 12.5px; font-weight: 600; color: #374151; }
+.amwal-stepper__step:not(.is-done) .amwal-stepper__label { color: #9ca3af; }
+.amwal-stepper__time { display: block; font-size: 11.5px; color: var(--amwal-muted); }
+.amwal-journey__more { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--amwal-border); }
+.amwal-journey__more summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--amwal-muted); }
+.amwal-journey__more .amwal-timeline { margin-top: 12px; }
+@media (max-width: 800px) { .amwal-stepper { flex-wrap: wrap; row-gap: 12px; } .amwal-stepper__step { flex: 1 1 30%; } .amwal-stepper__step::after { display: none; } }
+
+.amwal-items-foot { display: flex; gap: 40px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--amwal-border); background: var(--amwal-bg); }
+.amwal-items-foot__item { display: flex; align-items: center; gap: 10px; }

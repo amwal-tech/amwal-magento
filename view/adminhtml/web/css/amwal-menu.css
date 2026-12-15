@@ -1,0 +1,11 @@
+/* Icon of the top-level Amwal item in the admin menu, like Catalog or Sales. */
+#menu-amwal-payments-amwal > a:before {
+    content: "";
+    display: block;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin: 0 auto .3rem;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7zm2 2v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9H5zm0-2h14V7a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v0z M7 14h4v2H7z' fill-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7zm2 2v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9H5zm0-2h14V7a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v0z M7 14h4v2H7z' fill-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+}

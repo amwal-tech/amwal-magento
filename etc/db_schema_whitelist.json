@@ -1,22 +1,35 @@
 {
-    "sales_order": {
+    "amwal_payment": {
         "column": {
-            "amwal_order_id": true,
-            "ref_id": true,
-            "amwal_trigger_context": true,
-            "is_amwal_order_canceled": true,
-            "amwal_utm": true,
-            "amwal_webhook_processed": true
+            "entity_id": true,
+            "reference": true,
+            "payment_link_id": true,
+            "website_id": true,
+            "quote_id": true,
+            "quote_hash": true,
+            "currency": true,
+            "attempts": true,
+            "order_id": true,
+            "increment_id": true,
+            "transaction_id": true,
+            "amount": true,
+            "status": true,
+            "message": true,
+            "entry": true,
+            "created_at": true,
+            "updated_at": true,
+            "visit_key": true,
+            "handled_at": true
         },
         "index": {
-            "SALES_ORDER_AMWAL_ORDER_ID": true,
-            "SALES_ORDER_IS_AMWAL_ORDER_CANCELED": true
-        }
-    },
-    "quote": {
-        "column": {
-            "is_amwal_bin_discount": true,
-            "amwal_additional_discount_amount": true
+            "AMWAL_PAYMENT_QUOTE_ID": true,
+            "AMWAL_PAYMENT_ORDER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "AMWAL_PAYMENT_REFERENCE": true,
+            "AMWAL_PAYMENT_PAYMENT_LINK_ID": true,
+            "AMWAL_PAYMENT_TRANSACTION_ID": true
         }
     },
     "amwal_webhook_log": {
@@ -37,6 +50,24 @@
             "AMWAL_WEBHOOK_LOG_ORDER_ID": true,
             "AMWAL_WEBHOOK_LOG_MAGENTO_ORDER_ID": true,
             "AMWAL_WEBHOOK_LOG_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "amwal_funnel_event": {
+        "column": {
+            "entity_id": true,
+            "event": true,
+            "entry": true,
+            "variant": true,
+            "website_id": true,
+            "session_key": true,
+            "created_at": true
+        },
+        "index": {
+            "AMWAL_FUNNEL_EVENT_CREATED_AT": true,
+            "AMWAL_FUNNEL_EVENT_SESSION_KEY_CREATED_AT": true
         },
         "constraint": {
             "PRIMARY": true

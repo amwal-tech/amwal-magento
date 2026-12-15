@@ -1,0 +1,10 @@
+<?php
+/** @var \Amwal\Payments\Block\Widget\Installments $block */
+if ($block->getWidgetConfig() === null) {
+    return;
+}
+?>
+<div class="amwal-installment-widget">
+    <amwal-widget></amwal-widget>
+</div>
+<script type="text/x-magento-init"><?= /* @noEscape */ $block->getWidgetConfigJson() ?></script>

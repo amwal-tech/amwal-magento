@@ -1,22 +1,38 @@
 <?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Payment method -->
     <virtualType name="AmwalPaymentMethodFacade" type="Magento\Payment\Model\Method\Adapter">
         <arguments>
-            <argument name="code" xsi:type="const">Amwal\Payments\Model\Config\Checkout\ConfigProvider::CODE</argument>
+            <argument name="code" xsi:type="const">Amwal\Payments\Model\Config\Config::METHOD_CODE</argument>
             <argument name="valueHandlerPool" xsi:type="object">AmwalPaymentValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">AmwalPaymentCommandPool</argument>
+            <argument name="validatorPool" xsi:type="object">AmwalPaymentValidatorPool</argument>
             <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
             <argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\ConfigurableInfo</argument>
-            <argument name="commandPool" xsi:type="object">AmwalCommandPool</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="AmwalPaymentCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="refund" xsi:type="string">Amwal\Payments\Gateway\Command\RefundCommand</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="AmwalPaymentValidatorPool" type="Magento\Payment\Gateway\Validator\ValidatorPool">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="currency" xsi:type="string">Amwal\Payments\Gateway\Validator\CurrencyValidator</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="AmwalPaymentMethodConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="const">Amwal\Payments\Model\Config\Config::METHOD_CODE</argument>
         </arguments>
     </virtualType>
     <virtualType name="AmwalPaymentDefaultValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
         <arguments>
             <argument name="configInterface" xsi:type="object">AmwalPaymentMethodConfig</argument>
-        </arguments>
-    </virtualType>
-    <virtualType name="AmwalPaymentMethodConfig" type="Magento\Payment\Gateway\Config\Config">
-        <arguments>
-            <argument name="methodCode" xsi:type="const">Amwal\Payments\Model\Config\Checkout\ConfigProvider::CODE</argument>
         </arguments>
     </virtualType>
     <virtualType name="AmwalPaymentValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
@@ -26,146 +42,77 @@
             </argument>
         </arguments>
     </virtualType>
-    <virtualType name="AmwalCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
-        <arguments>
-            <argument name="commands" xsi:type="array">
-                <item name="refund" xsi:type="string">Amwal\Payments\Model\Refund\Command</item>
-            </argument>
-        </arguments>
-    </virtualType>
 
-    <!-- Custom Logger for Amwal -->
-    <virtualType name="AmwalLoggerHandler" type="Magento\Framework\Logger\Handler\Base">
+    <preference for="Amwal\Payments\Api\WebhookInterface" type="Amwal\Payments\Model\Webhook\WebhookProcessor"/>
+
+    <!-- Bank installments method: same pools (refund command, SAR-only), its own config path -->
+    <virtualType name="AmwalBankInstallmentsMethodFacade" type="Magento\Payment\Model\Method\Adapter">
         <arguments>
-            <argument name="filesystem" xsi:type="object">Magento\Framework\Filesystem\Driver\File</argument>
-            <argument name="fileName" xsi:type="string">/var/log/amwal-payments.log</argument>
+            <argument name="code" xsi:type="const">Amwal\Payments\Model\Config\Config::METHOD_BANK_INSTALLMENTS</argument>
+            <argument name="valueHandlerPool" xsi:type="object">AmwalBankInstallmentsValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">AmwalPaymentCommandPool</argument>
+            <argument name="validatorPool" xsi:type="object">AmwalPaymentValidatorPool</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\ConfigurableInfo</argument>
         </arguments>
     </virtualType>
-    <virtualType name="AmwalLogger" type="Magento\Framework\Logger\Monolog">
+    <virtualType name="AmwalBankInstallmentsMethodConfig" type="Magento\Payment\Gateway\Config\Config">
         <arguments>
-            <argument name="name" xsi:type="string">Amwal Payments Logger</argument>
+            <argument name="methodCode" xsi:type="const">Amwal\Payments\Model\Config\Config::METHOD_BANK_INSTALLMENTS</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="AmwalBankInstallmentsDefaultValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">AmwalBankInstallmentsMethodConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="AmwalBankInstallmentsValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
             <argument name="handlers" xsi:type="array">
-                <item name="system" xsi:type="object">AmwalLoggerHandler</item>
+                <item name="default" xsi:type="string">AmwalBankInstallmentsDefaultValueHandler</item>
             </argument>
         </arguments>
     </virtualType>
 
-    <!-- Custom Logger for Amwal Webhook -->
-    <virtualType name="AmwalWebhookLoggerHandler" type="Magento\Framework\Logger\Handler\Base">
+    <!-- Dedicated Amwal logger -> var/log/amwal_payments.log -->
+    <virtualType name="AmwalPaymentsLogger" type="Magento\Framework\Logger\Monolog">
         <arguments>
-            <argument name="filesystem" xsi:type="object">Magento\Framework\Filesystem\Driver\File</argument>
-            <argument name="fileName" xsi:type="string">/var/log/amwal-webhook.log</argument>
-        </arguments>
-    </virtualType>
-    <virtualType name="AmwalWebhookLogger" type="Magento\Framework\Logger\Monolog">
-        <arguments>
-            <argument name="name" xsi:type="string">Amwal Webhook Logger</argument>
+            <argument name="name" xsi:type="string">amwal_payments</argument>
             <argument name="handlers" xsi:type="array">
-                <item name="system" xsi:type="object">AmwalWebhookLoggerHandler</item>
+                <item name="amwal" xsi:type="object">Amwal\Payments\Logger\Handler</item>
             </argument>
         </arguments>
     </virtualType>
-    <type name="Amwal\Payments\Model\Checkout\UpdateShippingMethod">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Checkout\CleanQuote">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Checkout\GetQuote">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Checkout\InvoiceOrder">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Checkout\PlaceOrder">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\AddressResolver">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Refund\Command">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Cron\PendingOrdersUpdate">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Cron\CanceledOrdersUpdate">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Webhook">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalWebhookLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Event\HandlerFactory">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalWebhookLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Event\OrderSuccess">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalWebhookLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\Event\OrderUpdated">
-        <arguments>
-            <argument name="logger" xsi:type="object">AmwalWebhookLogger</argument>
-        </arguments>
-    </type>
-    <type name="Amwal\Payments\Model\WebhookHelper">
-        <arguments>
-            <argument name="webhookLogger" xsi:type="object">AmwalWebhookLogger</argument>
-        </arguments>
-    </type>
 
-    <!-- Interface preferences -->
-    <preference for="Amwal\Payments\Api\Data\AmwalOrderItemInterface" type="Amwal\Payments\Model\Data\AmwalOrderItem"/>
-    <preference for="Amwal\Payments\Api\Data\AmwalAddressInterface" type="Amwal\Payments\Model\Data\AmwalAddress"/>
-    <preference for="Amwal\Payments\Api\Data\AmwalButtonConfigInterface" type="Amwal\Payments\Model\Data\AmwalButtonConfig"/>
-    <preference for="Amwal\Payments\Api\RefIdManagementInterface" type="Amwal\Payments\Model\RefIdManagement"/>
-    <preference for="Amwal\Payments\Api\Data\RefIdDataInterface" type="Amwal\Payments\Model\Data\RefIdData"/>
-    <preference for="Amwal\Payments\Api\Data\AmwalOrderInterface" type="Amwal\Payments\Model\Data\AmwalOrderDetails" />
-    <preference for="Amwal\Payments\Api\WebHookInterface" type="Amwal\Payments\Model\Webhook" />
-    <preference for="Amwal\Payments\Api\Data\WebhookResponseInterface" type="Amwal\Payments\Model\Data\WebhookResponse" />
-    <preference for="Magento\CatalogWidget\Block\Product\ProductsList" type="Amwal\Payments\Block\Product\ProductsList" />
-
-    <!-- Plugins -->
-    <type name="Magento\Sales\Model\Order\Email\Sender\OrderSender">
-        <plugin name="amwal_payments_prevent_email_on_order_submit" type="Amwal\Payments\Plugin\Sales\Order\Email\PreventEmailForNewOrder" sortOrder="10" />
+    <type name="Amwal\Payments\Logger\Log">
+        <arguments>
+            <argument name="logger" xsi:type="object">AmwalPaymentsLogger</argument>
+        </arguments>
     </type>
-    <type name="Magento\Webapi\Controller\Rest">
-        <plugin name="amwal_rest_api_cors" type="Amwal\Payments\Plugin\RestApiCors" sortOrder="1" />
-    </type>
+    <!-- Error monitoring: report uncaught exceptions that come from this module -->
     <type name="Magento\Framework\App\Http">
-        <plugin name="sentry_exception_handler" type="Amwal\Payments\Plugin\Sentry\SentryExceptionReport" sortOrder="1" />
+        <plugin name="amwal_report_uncaught_exception" type="Amwal\Payments\Plugin\ReportUncaughtException" sortOrder="1"/>
     </type>
-    <type name="Magento\Checkout\Controller\Cart\Add">
-        <plugin name="amwal_enrich_add_to_cart_response" type="Amwal\Payments\Plugin\Checkout\EnrichAddToCartResponse" sortOrder="10" />
-    </type>
-    <type name="Amwal\Payments\Model\Config\Source\DiscountRule">
+    <preference for="Amwal\Payments\Model\QuickCheckout\Otp\OtpSenderInterface" type="Amwal\Payments\Model\QuickCheckout\Otp\UnconfiguredOtpSender"/>
+    <virtualType name="Amwal\Payments\Model\Ui\FailedPaymentsGridCollection" type="Amwal\Payments\Model\Ui\FailedPaymentsSearchResult">
         <arguments>
-            <argument name="ruleCollectionFactory" xsi:type="object">Magento\SalesRule\Model\ResourceModel\Rule\CollectionFactory</argument>
+            <argument name="mainTable" xsi:type="string">amwal_payment</argument>
+            <argument name="resourceModel" xsi:type="string">Amwal\Payments\Model\ResourceModel\Payment</argument>
+        </arguments>
+    </virtualType>
+    <type name="Amwal\Payments\Controller\Adminhtml\Failed\MassHandle">
+        <arguments>
+            <argument name="collection" xsi:type="object" shared="false">Amwal\Payments\Model\Ui\FailedPaymentsGridCollection</argument>
         </arguments>
     </type>
-    <type name="Magento\Config\Model\Config">
-        <plugin name="amwal_payments_config_plugin" type="Amwal\Payments\Plugin\ConfigPlugin" />
+    <type name="Magento\Directory\Model\Country\Postcode\Validator">
+        <plugin name="amwal_allow_saudi_short_address" type="Amwal\Payments\Plugin\Directory\AllowSaudiShortAddress"/>
+    </type>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="amwal_failed_payments_listing_data_source" xsi:type="string">Amwal\Payments\Model\Ui\FailedPaymentsGridCollection</item>
+            </argument>
+        </arguments>
     </type>
 </config>

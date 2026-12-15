@@ -1,80 +1,8 @@
 <?xml version="1.0"?>
-<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
-    <route url="/V1/amwal/get-quote" method="POST">
-        <service class="Amwal\Payments\Model\Checkout\GetQuote" method="execute"/>
-        <resources>
-            <resource ref="anonymous" />
-        </resources>
-    </route>
-    <route url="/V1/amwal/place-order" method="POST">
-        <service class="Amwal\Payments\Model\Checkout\PlaceOrder" method="execute"/>
-        <resources>
-            <resource ref="anonymous" />
-        </resources>
-    </route>
-    <route url="/V1/amwal/pay-order" method="POST">
-        <service class="Amwal\Payments\Model\Checkout\PayOrder" method="execute"/>
-        <resources>
-            <resource ref="anonymous" />
-        </resources>
-    </route>
-    <route url="/V1/amwal/clean-quote" method="POST">
-        <service class="Amwal\Payments\Model\Checkout\CleanQuote" method="execute"/>
-        <resources>
-            <resource ref="anonymous" />
-        </resources>
-    </route>
-    <route url="/V1/amwal/button/product" method="POST">
-        <service class="Amwal\Payments\Model\Button\GetProductButtonConfig" method="execute"/>
-        <resources>
-            <resource ref="anonymous" />
-        </resources>
-    </route>
-    <route url="/V1/amwal/button/cart" method="POST">
-        <service class="Amwal\Payments\Model\Button\GetCartButtonConfig" method="execute"/>
-        <resources>
-            <resource ref="anonymous" />
-        </resources>
-    </route>
-    <route url="/V1/amwal/order/details/:amwal_order_id" method="GET">
-        <service class="Amwal\Payments\Api\Data\AmwalOrderInterface" method="getOrderDetails"/>
-        <resources>
-            <resource ref="anonymous"/>
-        </resources>
-    </route>
-    <route url="/V1/amwal/order/:order_id" method="GET">
-        <service class="Amwal\Payments\Api\Data\AmwalOrderInterface" method="getOrderByOrderId"/>
-        <resources>
-            <resource ref="anonymous"/>
-        </resources>
-    </route>
-    <route url="/V1/amwal/order/status" method="POST">
-        <service class="Amwal\Payments\Api\Data\AmwalOrderInterface" method="updateOrderStatus"/>
-        <resources>
-            <resource ref="anonymous"/>
-        </resources>
-    </route>
-    <route url="/V1/amwal/settings" method="GET">
-        <service class="Amwal\Payments\Model\Settings" method="getSettings"/>
-        <resources>
-            <resource ref="anonymous"/>
-        </resources>
-    </route>
-    <route method="POST" url="/V1/amwal/webhook">
-        <service class="Amwal\Payments\Api\WebHookInterface" method="execute"/>
-        <resources>
-            <resource ref="anonymous"/>
-        </resources>
-    </route>
-    <route url="/V1/amwal/health-check" method="GET">
-        <service class="Amwal\Payments\Model\HealthCheck" method="execute"/>
-        <resources>
-            <resource ref="anonymous"/>
-        </resources>
-    </route>
-    <route url="/V1/amwal/currency" method="GET">
-        <service class="Amwal\Payments\Model\Settings" method="getCurrencySettings"/>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <!-- The only REST route. Anonymous by necessity, protected by the RSA signature check. -->
+    <route url="/V1/amwal/webhook" method="POST">
+        <service class="Amwal\Payments\Api\WebhookInterface" method="execute"/>
         <resources>
             <resource ref="anonymous"/>
         </resources>

@@ -1,0 +1,5 @@
+<div class="data-grid-cell-content amwal-row-actions">
+    <button type="button" class="action-default" data-bind="click: function (d, e) { $col.copy($row(), e); }, text: $col.copyLabel()"></button>
+    <button type="button" class="action-default" data-bind="visible: $col.canWhatsApp($row()), click: function () { $col.whatsApp($row()); }, i18n: 'WhatsApp'"></button>
+    <button type="button" class="action-default" data-bind="visible: !$col.isHandled($row()), click: function () { $col.handle($row()); }, i18n: 'Mark followed up'"></button>
+</div>

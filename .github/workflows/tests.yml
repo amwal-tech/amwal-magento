@@ -1,0 +1,107 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  magento:
+    # Unit tests, DI compilation and static analysis need a Magento codebase. Mage-OS mirrors the
+    # open source packages without Adobe credentials, so this runs on forks too.
+    name: Magento ${{ matrix.magento }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Mage-OS line -> Magento release: 2.x = 2.4.7, 3.x = 2.4.8, 4.x = 2.4.9.
+        # The module needs PHP 8.3+, so each Magento line is tried on its lowest and highest supported PHP.
+        include:
+          - { magento: '2.4.7', mageos: '^2', php: '8.3' }
+          - { magento: '2.4.7', mageos: '^2', php: '8.4' }
+          - { magento: '2.4.8', mageos: '^3', php: '8.3' }
+          - { magento: '2.4.8', mageos: '^3', php: '8.5' }
+          - { magento: '2.4.9', mageos: '^4', php: '8.3' }
+          - { magento: '2.4.9', mageos: '^4', php: '8.5' }
+    env:
+      MAGE_DIR: ${{ github.workspace }}/magento
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: module
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          extensions: bcmath, ctype, curl, dom, gd, hash, iconv, intl, mbstring, openssl, pdo_mysql, simplexml, soap, sockets, sodium, xsl, zip
+          ini-values: memory_limit=-1
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ matrix.php }}-${{ matrix.mageos }}-${{ hashFiles('module/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-${{ matrix.php }}-${{ matrix.mageos }}-
+      - name: Show versions under test
+        run: |
+          php -v | head -1
+          echo "Magento ${{ matrix.magento }} (Mage-OS ${{ matrix.mageos }})"
+      - name: Create a Magento project
+        run: |
+          composer create-project --repository-url=https://repo.mage-os.org/ \
+            mage-os/project-community-edition:${{ matrix.mageos }} "$MAGE_DIR" --no-install --no-interaction
+          cd "$MAGE_DIR"
+          composer config --no-plugins allow-plugins true
+          composer config minimum-stability stable
+          # Magento's own pinned dependencies (e.g. predis) have published advisories. This throwaway
+          # project is only a test harness, so do not let advisory blocking stop the install.
+          composer config audit.block-insecure false
+          composer install --no-interaction --no-progress
+      - name: Install the module from this checkout
+        run: |
+          cd "$MAGE_DIR"
+          # symlink=false copies the files, so the unit test bootstrap finds the project root
+          composer config repositories.amwal '{"type":"path","url":"../module","options":{"symlink":false}}'
+          # PHPUnit comes with the Magento project (10.5 on 2.4.7, 12 on newer releases); only Mockery is added
+          composer require --dev -W amwal/payments:'*@dev' mockery/mockery:^1.6 --no-interaction --no-progress
+      - name: Check the installed versions
+        # Fails if the matrix label and what Composer resolved disagree, so the badge never lies.
+        run: |
+          cd "$MAGE_DIR"
+          installed="$(composer show magento/product-community-edition 2>/dev/null | awk '/^versions/ {print $4}' || true)"
+          echo "Resolved Magento: ${installed:-unknown}"
+          case "$installed" in ""|unknown) ;; ${{ matrix.magento }}*) ;; *) echo "Expected Magento ${{ matrix.magento }}" >&2; exit 1;; esac
+          php -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);'
+      - name: DI compile
+        # Also generates the factory classes the unit tests mock. Catches constructor and interceptor mismatches that only show up at runtime in production mode.
+        run: |
+          cd "$MAGE_DIR"
+          cat > app/etc/env.php <<'PHP'
+          <?php
+          return ['backend' => ['frontName' => 'admin'], 'db' => ['connection' => ['default' => ['host' => 'localhost', 'dbname' => 'ci', 'username' => 'ci', 'password' => '']]], 'install' => ['date' => 'Thu, 01 Jan 2026 00:00:00 +0000'], 'crypt' => ['key' => 'ci'], 'resource' => ['default_setup' => ['connection' => 'default']], 'x-frame-options' => 'SAMEORIGIN', 'MAGE_MODE' => 'production'];
+          PHP
+          php bin/magento module:enable --all --no-interaction || true
+          # The command ends by touching the database, which does not exist here (Magento 2.4.7 fails on that
+          # after it has finished). Judge the compile by its own success line instead of the exit code.
+          php bin/magento setup:di:compile > compile.log 2>&1 || true
+          tail -n 25 compile.log
+          grep -q "Generated code and dependency injection configuration successfully" compile.log
+      - name: Install the optional Sentry SDK
+        # Suggested, not required: its tests are skipped when it is missing, and run when it installs.
+        continue-on-error: true
+        run: cd "$MAGE_DIR" && composer require --dev -W 'sentry/sdk:^4' --no-interaction --no-progress
+      - name: Unit tests
+        working-directory: magento/vendor/amwal/payments
+        run: ../../bin/phpunit -c phpunit.xml.dist
+      - name: PHPStan
+        # Informational for now: level 6 still reports array typing and Magento magic methods.
+        continue-on-error: true
+        run: |
+          cd "$MAGE_DIR/vendor/amwal/payments"
+          ../../bin/phpstan analyse -c phpstan.neon --no-progress --memory-limit=-1 || true

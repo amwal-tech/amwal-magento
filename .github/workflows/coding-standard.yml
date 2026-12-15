@@ -1,0 +1,35 @@
+name: Coding standard
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: coding-standard-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  phpcs:
+    name: PHPCS (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+      - name: Install Magento coding standard
+        run: |
+          composer global config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require magento/magento-coding-standard phpcompatibility/php-compatibility
+      - name: PHPCS
+        # Errors fail the build. Warnings are listed but do not (the Magento standard is strict about docblocks).
+        run: $(composer global config bin-dir --absolute)/phpcs --standard=phpcs.xml.dist --runtime-set ignore_warnings_on_exit 1

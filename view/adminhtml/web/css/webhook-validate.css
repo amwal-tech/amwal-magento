@@ -1,0 +1,36 @@
+.amwal-wv { margin-top: 1.4rem; max-width: 60rem; font-size: 1.3rem; }
+.amwal-wv__banner { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.6rem; border-radius: 6px 6px 0 0; font-weight: 600; font-size: 1.4rem; }
+.amwal-wv__banner--ok { background: #e9f6ec; color: #1c6b34; }
+.amwal-wv__banner--warn { background: #fff4d6; color: #7a5600; }
+.amwal-wv__banner--error { background: #fbe9e7; color: #a12b1d; border-radius: 6px; }
+.amwal-wv__banner--loading { background: #f1f1f1; color: #555; border-radius: 6px; }
+.amwal-wv__icon, .amwal-wv__mark { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; color: #fff; font-weight: 700; line-height: 1; }
+.amwal-wv__icon { width: 2.4rem; height: 2.4rem; font-size: 1.4rem; }
+.amwal-wv__banner--ok .amwal-wv__icon { background: #2e9e53; }
+.amwal-wv__banner--warn .amwal-wv__icon { background: #d99a00; }
+.amwal-wv__banner--error .amwal-wv__icon { background: #c0392b; }
+.amwal-wv__card { background: #fff; border: 1px solid #e3e3e3; border-top: 0; border-radius: 0 0 6px 6px; }
+.amwal-wv__head { display: flex; align-items: center; gap: 1rem; padding: 1.2rem 1.6rem; border-bottom: 1px solid #eee; font-size: 1.5rem; }
+.amwal-wv__check { display: flex; gap: 1.2rem; padding: 1.1rem 1.6rem; border-bottom: 1px solid #f0f0f0; }
+.amwal-wv__check:last-child { border-bottom: 0; }
+.amwal-wv__mark { width: 2rem; height: 2rem; font-size: 1.2rem; margin-top: .1rem; }
+.amwal-wv__mark--ok { background: #2e9e53; }
+.amwal-wv__mark--warn { background: #d99a00; }
+.amwal-wv__check-main { flex: 1; min-width: 0; }
+.amwal-wv__check-title { font-weight: 600; color: #333; }
+.amwal-wv__sub { margin-top: .3rem; color: #777; word-break: break-all; }
+.amwal-wv__events { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.amwal-pill { display: inline-block; padding: .1rem 1rem; border-radius: 1.2rem; font-size: 1.2rem; line-height: 1.7; white-space: nowrap; }
+.amwal-pill--ok { background: #e2f4e7; color: #1c6b34; }
+.amwal-pill--warn { background: #fff0c9; color: #7a5600; }
+.amwal-pill--muted { background: #eee; color: #555; }
+.amwal-wv__url { display: flex; align-items: center; gap: .8rem; margin-top: .6rem; }
+.amwal-wv__label { flex: none; width: 8.5rem; color: #888; }
+.amwal-wv code { display: block; flex: 1; min-width: 0; padding: .35rem .8rem; background: #f5f5f5; border-radius: 4px; font-size: 1.2rem; overflow-x: auto; white-space: nowrap; }
+.amwal-wv__sub code { display: inline-block; flex: none; }
+.amwal-copy { flex: none; padding: .3rem 1rem; border: 1px solid #c4c4c4; background: #fff; border-radius: 4px; cursor: pointer; }
+.amwal-copy:hover { background: #f0f0f0; }
+.amwal-wv__todo { margin-top: 1rem; padding: 1rem 1.6rem; background: #fffaf0; border-left: 4px solid #e0a800; border-radius: 4px; }
+.amwal-wv__todo ul { margin: .5rem 0 0 1.6rem; padding: 0; }
+.amwal-wv__todo li { margin-bottom: .3rem; list-style: disc; }
+.amwal-wv__save { margin-top: 1rem; padding: .9rem 1.6rem; background: #eaf3fb; color: #1d5c8f; border-radius: 4px; font-weight: 600; }
