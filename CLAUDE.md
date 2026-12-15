@@ -3,6 +3,7 @@
 @AGENTS.md
 @../amwal-ai-master/AGENTS.md
 @../amwal-ai-master/.claude/rules/workspace-rules.md
+@../amwal-ai-master/.claude/rules/repo-rules.md
 
 The `@../amwal-ai-master/...` imports load the shared Amwal context when `amwal-ai-master` is cloned next to this repo. Before a
 payment, refund, webhook, ledger or Odoo change, read:

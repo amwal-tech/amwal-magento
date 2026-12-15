@@ -13,14 +13,13 @@ Merchant plugin for Magento 2: checkout button, order creation, RSA `x-signature
 ../../bin/phpunit -c phpunit.xml.dist
 ```
 
-**Safe config:** The `../magento/` stack's own dev config only. Never copy `../magento/.env` anywhere, never point the stack at production.
+**Safe config:** the `../magento/` test stack. Details: [../amwal-ai-master/.claude/rules/repo-rules.md#amwal-magento](../amwal-ai-master/.claude/rules/repo-rules.md#amwal-magento).
 Never `ENVIRONMENT=prod`, `ENV=prod`, `MODE=PROD`, `NODE_ENV=prod`, `npm run prod`, `env/env.config.prod.js`, a prod
 `.env`, `.env.production` or a production image. Check which config is loaded before running anything.
 
 ## Repo rules
 
-- Verify `x-signature` with the key from `/api/webhooks/public-key` before acting; same event twice = one order update.
-- Name secrets by variable, never copy a value into code, docs, tests or answers.
+In the master, so a rule change needs no commit here: [../amwal-ai-master/.claude/rules/repo-rules.md#amwal-magento](../amwal-ai-master/.claude/rules/repo-rules.md#amwal-magento).
 
 ## Shared Amwal context (read before planning)
 
@@ -32,6 +31,7 @@ This repo is part of the Amwal polyrepo. The shared rules and system facts live 
 - [../amwal-ai-master/.claude/rules/gateway-source-of-truth.md](../amwal-ai-master/.claude/rules/gateway-source-of-truth.md) — who may change a payment status, and how a feature joins the flow
 - [../amwal-ai-master/docs/ai-context/contracts/](../amwal-ai-master/docs/ai-context/contracts/) — webhook, queue, Odoo and frontend contracts
 - [../amwal-ai-master/.claude/rules/unused-code.md](../amwal-ai-master/.claude/rules/unused-code.md) — unused code is removed unless the developer keeps it
+- [../amwal-ai-master/.claude/rules/repo-rules.md](../amwal-ai-master/.claude/rules/repo-rules.md) — this repo's own rules and safe-config details (section named after the repo)
 - [../amwal-ai-master/.claude/rules/workspace-rules.md](../amwal-ai-master/.claude/rules/workspace-rules.md) — team-wide workspace rules (ORM-only DB changes, attributes, Metabase read-only, never commit unasked)
 
 ## Before every commit
