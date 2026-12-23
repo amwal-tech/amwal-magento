@@ -33,7 +33,7 @@ jobs:
     env:
       MAGE_DIR: ${{ github.workspace }}/magento
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: module
       - uses: shivammathur/setup-php@v2
