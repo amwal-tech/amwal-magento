@@ -1,10 +1,11 @@
+<?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
     <group id="default">
-        <job name="amwal_pending_orders_update" instance="Amwal\Payments\Cron\PendingOrdersUpdate" method="execute">
-            <schedule>15 * * * *</schedule>
+        <job name="amwal_purge_funnel_events" instance="Amwal\Payments\Cron\PurgeFunnelEvents" method="execute">
+            <schedule>17 3 * * *</schedule>
         </job>
-        <job name="amwal_canceled_orders_update" instance="Amwal\Payments\Cron\CanceledOrdersUpdate" method="execute">
-            <schedule>45 * * * *</schedule>
+        <job name="amwal_purge_webhook_log" instance="Amwal\Payments\Cron\PurgeWebhookLog" method="execute">
+            <schedule>41 3 * * *</schedule>
         </job>
     </group>
 </config>

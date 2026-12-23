@@ -1,46 +1,25 @@
 {
     "name": "amwal/payments",
-    "description": "Amwal payment plugin for Magento 2 enables one click checkout for instantaneous purchases from product, mini-cart and cart pages.",
+    "version": "2.0.0",
+    "description": "Amwal payment plugin for Magento 2 (v2: server-side sessions and verified webhooks).",
     "license": [
         "OSL-3.0"
     ],
     "type": "magento2-module",
-    "keywords": [
-        "magento2",
-        "amwal",
-        "payments",
-        "payment",
-        "gateway",
-        "credit",
-        "card",
-        "debit",
-        "apple pay",
-        "pci",
-        "module",
-        "quick checkout",
-        "minicart quick checkout",
-        "refund",
-        "product widget"
-    ],
-    "authors": [
-        {
-            "name": "Martijn Swinkels",
-            "email": "martiniswink@gmail.com",
-            "homepage": "https://github.com/Skullsneeze",
-            "role": "Developer"
-        },
-        {
-            "name": "Ahmed Mardi",
-            "email": "mardi@amwal.tech",
-            "homepage": "https://www.amwal.tech",
-            "role": "Developer"
-        }
-    ],
     "homepage": "https://amwal.tech",
     "require": {
-        "php": ">=7.4.0",
-        "giggsey/libphonenumber-for-php": "^8.13.7 || ^9.0",
-        "sentry/sdk": "^4.0"
+        "php": "~8.3.0||~8.4.0||~8.5.0",
+        "ext-openssl": "*",
+        "magento/framework": ">=103.0",
+        "magento/module-checkout": "*",
+        "magento/module-payment": "*",
+        "magento/module-quote": "*",
+        "magento/module-sales": "*",
+        "magento/module-store": "*",
+        "phpseclib/phpseclib": "^3.0"
+    },
+    "suggest": {
+        "sentry/sdk": "^3.4 || ^4.0: sends error reports (Settings > Advanced > Error Monitoring). Without it monitoring is skipped and nothing else changes."
     },
     "require-dev": {
         "tddwizard/magento2-fixtures": "^1.1",

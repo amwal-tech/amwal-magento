@@ -1,0 +1,253 @@
+<?php
+/** @var \Amwal\Payments\Block\Adminhtml\Insights\Dashboard $block */
+$f = $block->getFigures();
+$days = $block->getDays();
+$daily = $f['daily'];
+$max = max(1, max($daily));
+$niceMax = $max <= 0 ? 1 : pow(10, floor(log10($max))) * ceil($max / pow(10, floor(log10($max))));
+$n = count($daily);
+$W = 1500;
+$H = 250;
+$L = 46;
+$B = 22;
+$plotW = $W - $L - 8;
+$plotH = $H - $B - 8;
+$pts = [];
+$i = 0;
+foreach ($daily as $date => $v) {
+    $x = $L + ($n > 1 ? $i * $plotW / ($n - 1) : $plotW / 2);
+    $y = 8 + $plotH - ($v / $niceMax * $plotH);
+    $pts[] = [$x, $y, $date, $v];
+    $i++;
+}
+$line = implode(' ', array_map(static fn($p) => round($p[0], 1) . ',' . round($p[1], 1), $pts));
+$area = round($L, 1) . ',' . round(8 + $plotH, 1) . ' ' . $line . ' ' . round($L + $plotW, 1) . ',' . round(8 + $plotH, 1);
+$totalM = max(1, $f['card'] + $f['installments']);
+$circ = 2 * M_PI * 42;
+$cardLen = $f['card'] / $totalM * $circ;
+$instLen = $f['installments'] / $totalM * $circ;
+$dRev = $block->delta((float)$f['revenue'], (float)$f['prev_revenue']);
+$dOrd = $block->delta((float)$f['orders'], (float)$f['prev_orders']);
+$badge = static function (?float $d): string {
+    if ($d === null) {
+        return '<span class="ai-delta ai-delta--flat">' . __('New') . '</span>';
+    }
+    $cls = $d >= 0 ? 'up' : 'down';
+
+    return '<span class="ai-delta ai-delta--' . $cls . '">' . ($d >= 0 ? '▲ ' : '▼ ') . abs($d) . '%</span>';
+};
+$entryLabels = ['product'=>'Product page','cart'=>'Cart page','minicart'=>'Mini cart','checkout'=>'Checkout'];
+$confirmedLabels = ['webhook'=>'Webhook','callback'=>'Return page','admin'=>'Admin sync','resume'=>'Payment check'];
+$statusClass = static fn(string $s): string => in_array($s, ['processing', 'complete'], true) ? 'ok' : (in_array($s, ['closed', 'canceled'], true) ? 'off' : 'wait');
+?>
+<style>
+.ai { color: #303030; }
+.ai * { box-sizing: border-box; }
+.ai__head { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.ai__brand { display: flex; align-items: center; gap: 1.2rem; }
+.ai__brand img { height: 2.4rem; width: auto; }
+.ai__brand span { font-size: 1.3rem; color: #757575; }
+.ai__period { display: inline-flex; padding: .3rem; background: #ececec; border-radius: 99px; }
+.ai__period a { padding: .6rem 1.6rem; font-size: 1.3rem; font-weight: 600; color: #514943; border-radius: 99px; text-decoration: none; }
+.ai__period a.is-on { color: #fff; background: #514943; }
+.ai__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; margin-bottom: 1.6rem; }
+.ai__card, .ai__box { background: #fff; border: 1px solid #e6e6e6; border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+.ai__card { padding: 1.8rem 2rem; }
+.ai__card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ai__label { font-size: 1.3rem; color: #757575; }
+.ai__ico { width: 3.4rem; height: 3.4rem; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #f1eeeb; color: #514943; font-size: 1.7rem; }
+.ai__value { display: block; margin: 1rem 0 .4rem; font-size: 3rem; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.ai__value small { font-size: 1.4rem; font-weight: 600; color: #757575; margin-inline-start: .4rem; }
+.ai__sub { font-size: 1.2rem; color: #9a9a9a; }
+.ai-delta { display: inline-block; margin-inline-end: .6rem; padding: .1rem .7rem; font-size: 1.2rem; font-weight: 700; border-radius: 99px; }
+.ai-delta--up { color: #1f7a3a; background: #e6f4ea; }
+.ai-delta--flat { color: #5f5e5a; background: #ececec; }
+.ai-delta--down { color: #b3261e; background: #fbe9e7; }
+.ai__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.6rem; margin-bottom: 1.6rem; }
+.ai__grid--1 { grid-template-columns: 1fr; }
+.ai__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ai__box { padding: 2rem; }
+.ai__box h3 { margin: 0 0 1.6rem; font-size: 1.6rem; font-weight: 700; }
+.ai__box h3 small { margin-inline-start: .8rem; font-size: 1.2rem; font-weight: 400; color: #9a9a9a; }
+.ai svg text { font-family: inherit; }
+.ai__donut { display: flex; align-items: center; gap: 2rem; }
+.ai__legend { flex: 1; display: flex; flex-direction: column; gap: 1rem; font-size: 1.3rem; }
+.ai__legend i { display: inline-block; width: 1rem; height: 1rem; margin-inline-end: .8rem; border-radius: 3px; }
+.ai__legend div { display: flex; justify-content: space-between; }
+.ai__step { margin-bottom: 1.4rem; }
+.ai__step-top { display: flex; justify-content: space-between; font-size: 1.3rem; margin-bottom: .5rem; }
+.ai__track { height: 1.2rem; background: #f0eeec; border-radius: 99px; overflow: hidden; }
+.ai__track i { display: block; height: 100%; border-radius: 99px; background: #514943; }
+.ai__reason { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; font-size: 1.3rem; border-bottom: 1px solid #f0f0f0; }
+.ai__reason:last-child { border-bottom: 0; }
+.ai__muted { color: #9a9a9a; font-weight: 400; }
+.ai__big { display: block; margin: .2rem 0 1rem; font-size: 2.4rem; font-weight: 700; }
+.ai__big small { font-size: 1.3rem; color: #757575; font-weight: 600; margin-inline-start: .4rem; }
+.ai__empty { padding: 1.4rem 0; font-size: 1.3rem; color: #9a9a9a; text-align: center; }
+.ai table { width: 100%; border-collapse: collapse; font-size: 1.3rem; }
+.ai th { text-align: start; padding: .8rem 1rem; font-size: 1.2rem; font-weight: 600; color: #757575; border-bottom: 1px solid #e6e6e6; }
+.ai td { padding: 1.1rem 1rem; border-bottom: 1px solid #f3f3f3; }
+.ai tr:hover td { background: #faf9f8; }
+.ai__st { display: inline-block; padding: .2rem .9rem; font-size: 1.2rem; font-weight: 600; border-radius: 99px; text-transform: capitalize; }
+.ai__st--ok { color: #1f7a3a; background: #e6f4ea; }
+.ai__st--off { color: #5f5e5a; background: #ececec; }
+.ai__st--bad { color: #b3261e; background: #fbe9e7; }
+.ai__st--wait { color: #8a5a00; background: #fdf1d6; }
+@media (max-width: 1100px) { .ai__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ai__grid, .ai__grid--3 { grid-template-columns: 1fr; } }
+</style>
+<div class="ai">
+    <div class="ai__head">
+        <div class="ai__brand">
+            <img src="<?= $block->escapeUrl($block->logoUrl()) ?>" alt="amwal">
+            <span><?= $block->escapeHtml(__('Carts are counted once. Unpaid carts count after their payment window has passed.')) ?> <?= $block->escapeHtml(__('Updated %1', $f['updated'])) ?></span>
+        </div>
+        <div class="ai__period">
+            <?php foreach ([7, 30, 90] as $d): ?>
+                <a href="<?= $block->escapeUrl($block->periodUrl($d)) ?>" class="<?= $d === $days ? 'is-on' : '' ?>"><?= (int)$d ?> <?= $block->escapeHtml(__('days')) ?></a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <div class="ai__cards">
+        <div class="ai__card">
+            <div class="ai__card-top"><span class="ai__label"><?= $block->escapeHtml(__('Revenue')) ?></span><span class="ai__ico">&#9783;</span></div>
+            <span class="ai__value"><?= $block->escapeHtml($block->money($f['revenue'])) ?><small>SAR</small></span>
+            <span class="ai__sub"><?= /* @noEscape */ $badge($dRev) ?><?= $block->escapeHtml(__('vs previous %1 days', $days)) ?></span>
+        </div>
+        <div class="ai__card">
+            <div class="ai__card-top"><span class="ai__label"><?= $block->escapeHtml(__('Orders')) ?></span><span class="ai__ico">&#9638;</span></div>
+            <span class="ai__value"><?= (int)$f['orders'] ?></span>
+            <span class="ai__sub"><?= /* @noEscape */ $badge($dOrd) ?><?= $block->escapeHtml(__('Average %1 SAR', $block->money($f['average']))) ?></span>
+        </div>
+        <div class="ai__card">
+            <div class="ai__card-top"><span class="ai__label"><?= $block->escapeHtml(__('Payment success')) ?></span><span class="ai__ico">&#10003;</span></div>
+            <span class="ai__value"><?= $block->escapeHtml((string)$f['conversion']) ?><small>%</small></span>
+            <span class="ai__sub"><?= (int)$f['paid'] ?> <?= $block->escapeHtml(__('of')) ?> <?= (int)$f['carts'] ?> <?= $block->escapeHtml(__('carts paid')) ?></span>
+        </div>
+        <div class="ai__card">
+            <div class="ai__card-top"><span class="ai__label"><?= $block->escapeHtml(__('Refunded')) ?></span><span class="ai__ico">&#8630;</span></div>
+            <span class="ai__value"><?= $block->escapeHtml($block->money($f['refunded'])) ?><small>SAR</small></span>
+            <span class="ai__sub"><?= $f['revenue'] > 0 ? $block->escapeHtml(round($f['refunded'] * 100 / $f['revenue'], 1) . '% ' . __('of revenue')) : '&nbsp;' ?></span>
+        </div>
+    </div>
+
+    <div class="ai__grid ai__grid--1">
+        <div class="ai__box">
+            <h3><?= $block->escapeHtml(__('Revenue per day')) ?><small>SAR</small></h3>
+            <svg viewBox="0 0 <?= (int)$W ?> <?= (int)$H ?>" width="100%" role="img" aria-label="<?= $block->escapeHtmlAttr(__('Revenue per day')) ?>">
+                <defs><linearGradient id="aiFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#514943" stop-opacity=".22"/><stop offset="1" stop-color="#514943" stop-opacity="0"/></linearGradient></defs>
+                <?php for ($g = 0; $g <= 4; $g++): $gy = 8 + $plotH - $g * $plotH / 4; ?>
+                    <line x1="<?= $block->escapeHtmlAttr((string)((int)$L)) ?>" x2="<?= $block->escapeHtmlAttr((string)((int)($L + $plotW))) ?>" y1="<?= $block->escapeHtmlAttr((string)(round($gy, 1))) ?>" y2="<?= $block->escapeHtmlAttr((string)(round($gy, 1))) ?>" stroke="#eee"/>
+                    <text x="<?= $block->escapeHtmlAttr((string)((int)($L - 8))) ?>" y="<?= $block->escapeHtmlAttr((string)(round($gy + 4, 1))) ?>" font-size="11" fill="#9a9a9a" text-anchor="end"><?= $block->escapeHtml(number_format($niceMax * $g / 4, $niceMax < 10 ? 1 : 0)) ?></text>
+                <?php endfor; ?>
+                <polygon points="<?= $block->escapeHtmlAttr($area) ?>" fill="url(#aiFill)"/>
+                <polyline points="<?= $block->escapeHtmlAttr($line) ?>" fill="none" stroke="#514943" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                <?php foreach ($pts as $p): if ($p[3] > 0): ?>
+                    <circle cx="<?= $block->escapeHtmlAttr((string)(round($p[0], 1))) ?>" cy="<?= $block->escapeHtmlAttr((string)(round($p[1], 1))) ?>" r="3.5" fill="#fff" stroke="#514943" stroke-width="2"><title><?= $block->escapeHtml($p[2] . ': ' . $block->money($p[3]) . ' SAR') ?></title></circle>
+                <?php endif; endforeach; ?>
+                <?php $step = max(1, (int)ceil($n / 10)); foreach ($pts as $k => $p): if ($k % $step === 0 || $k === $n - 1): ?>
+                    <text x="<?= $block->escapeHtmlAttr((string)(round($p[0], 1))) ?>" y="<?= $block->escapeHtmlAttr((string)((int)($H - 4))) ?>" font-size="11" fill="#9a9a9a" text-anchor="<?= $block->escapeHtmlAttr((string)($k === 0 ? 'start' : ($k === $n - 1 ? 'end' : 'middle'))) ?>"><?= $block->escapeHtml(substr($p[2], 5)) ?></text>
+                <?php endif; endforeach; ?>
+            </svg>
+        </div>
+    </div>
+
+    <div class="ai__grid ai__grid--3">
+        <div class="ai__box">
+            <h3><?= $block->escapeHtml(__('Payment funnel')) ?><small><?= $block->escapeHtml(__('visits, then carts')) ?></small></h3>
+            <?php
+            $steps = [
+                ['button_seen', __('Saw the button')],
+                ['form_opened', __('Opened the form')],
+                ['address_done', __('Filled address')],
+                ['link_created', __('Reached payment')],
+                ['paid', __('Paid')],
+            ];
+            $top = max(1, ...array_values($f['funnel']));
+            $prevCount = null;
+            foreach ($steps as [$key, $label]):
+                $count = $f['funnel'][$key];
+                $rate = $prevCount !== null && $prevCount > 0 ? min(100, round($count * 100 / $prevCount)) : null;
+                $prevCount = $count;
+            ?>
+                <div class="ai__step">
+                    <div class="ai__step-top"><span><?= $block->escapeHtml($label) ?></span><b><?= (int)$count ?><?php if ($rate !== null): ?> <span class="ai__muted"><?= (int)$rate ?>%</span><?php endif; ?></b></div>
+                    <div class="ai__track"><i style="width: <?= $block->escapeHtmlAttr((string)(round(min(100, $count * 100 / $top)))) ?>%"></i></div>
+                </div>
+            <?php endforeach; ?>
+            <?php if ($f['funnel']['button_seen'] === 0): ?>
+                <div class="ai__muted" style="font-size:1.2rem"><?= $block->escapeHtml(__('Visit steps fill in as shoppers use the button.')) ?></div>
+            <?php endif; ?>
+        </div>
+        <div class="ai__box">
+            <h3><?= $block->escapeHtml(__('Why payments fail')) ?></h3>
+            <?php if (!$f['reasons']): ?>
+                <div class="ai__empty"><?= $block->escapeHtml(__('No failure reasons recorded.')) ?></div>
+            <?php endif; ?>
+            <?php foreach ($f['reasons'] as $r): ?>
+                <div class="ai__reason"><span><?= $block->escapeHtml(__($r['label'])) ?> <span class="ai__muted">&middot; <?= $block->escapeHtml($block->money($r['amount'])) ?> SAR</span></span><b><?= (int)$r['count'] ?></b></div>
+            <?php endforeach; ?>
+        </div>
+        <div class="ai__box">
+            <h3><?= $block->escapeHtml(__('How shoppers pay')) ?></h3>
+            <div class="ai__donut">
+                <svg viewBox="0 0 100 100" width="130" height="130" role="img" aria-label="<?= $block->escapeHtmlAttr(__('How shoppers pay')) ?>">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#f0eeec" stroke-width="14"/>
+                    <?php if ($f['card'] + $f['installments'] > 0): ?>
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="#514943" stroke-width="14" stroke-dasharray="<?= $block->escapeHtmlAttr((string)(round($cardLen, 2))) ?> <?= $block->escapeHtmlAttr((string)(round($circ, 2))) ?>" transform="rotate(-90 50 50)"/>
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="#c9a66b" stroke-width="14" stroke-dasharray="<?= $block->escapeHtmlAttr((string)(round($instLen, 2))) ?> <?= $block->escapeHtmlAttr((string)(round($circ, 2))) ?>" stroke-dashoffset="<?= $block->escapeHtmlAttr((string)(round(-$cardLen, 2))) ?>" transform="rotate(-90 50 50)"/>
+                    <?php endif; ?>
+                    <text x="50" y="55" font-size="18" font-weight="700" text-anchor="middle" fill="#303030"><?= (int)($f['card'] + $f['installments']) ?></text>
+                </svg>
+                <div class="ai__legend">
+                    <div><span><i style="background:#514943"></i><?= $block->escapeHtml(__('Pay in Full')) ?></span><b><?= (int)$f['card'] ?></b></div>
+                    <div><span><i style="background:#c9a66b"></i><?= $block->escapeHtml(__('Bank installments')) ?></span><b><?= (int)$f['installments'] ?></b></div>
+                </div>
+            </div>
+            <div class="ai__reason" style="margin-top:1.6rem"><span><?= $block->escapeHtml(__('Average order')) ?></span><b><?= $block->escapeHtml($block->money($f['average'])) ?> SAR</b></div>
+        </div>
+    </div>
+
+    <div class="ai__box" style="margin-bottom:1.6rem">
+        <h3><?= $block->escapeHtml(__('Where shoppers pay from')) ?><small><?= $block->escapeHtml(__('by button position')) ?></small></h3>
+        <table>
+            <tr><th><?= $block->escapeHtml(__('Position')) ?></th><th><?= $block->escapeHtml(__('Carts started')) ?></th><th><?= $block->escapeHtml(__('Orders')) ?></th><th><?= $block->escapeHtml(__('Success')) ?></th><th><?= $block->escapeHtml(__('Revenue (SAR)')) ?></th><th><?= $block->escapeHtml(__('Share')) ?></th><th style="width:24%"></th></tr>
+            <?php $entryMax = max(1, max(array_column($f['entries'], 'revenue'))); $entryTotal = array_sum(array_column($f['entries'], 'revenue')); foreach ($f['entries'] as $e): ?>
+                <tr>
+                    <td><?= $block->escapeHtml(__($e['label'])) ?></td>
+                    <td><?= (int)$e['started'] ?></td>
+                    <td><?= (int)$e['orders'] ?></td>
+                    <td><?= $e['started'] > 0 ? $block->escapeHtml(round($e['orders'] * 100 / $e['started']) . '%') : '&ndash;' ?></td>
+                    <td><?= $block->escapeHtml($block->money($e['revenue'])) ?></td>
+                    <td><?= $entryTotal > 0 ? $block->escapeHtml(round($e['revenue'] * 100 / $entryTotal) . '%') : '&ndash;' ?></td>
+                    <td><div class="ai__track"><i style="width: <?= $block->escapeHtmlAttr((string)(round($e['revenue'] * 100 / $entryMax))) ?>%"></i></div></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    </div>
+
+    <div class="ai__box">
+        <h3><?= $block->escapeHtml(__('Latest Amwal orders')) ?></h3>
+        <?php if (!$f['recent']): ?>
+            <div class="ai__empty"><?= $block->escapeHtml(__('No Amwal orders yet.')) ?></div>
+        <?php else: ?>
+        <table>
+            <tr><th><?= $block->escapeHtml(__('Order')) ?></th><th><?= $block->escapeHtml(__('Date')) ?></th><th><?= $block->escapeHtml(__('Customer')) ?></th><th><?= $block->escapeHtml(__('Paid from')) ?></th><th><?= $block->escapeHtml(__('Confirmed by')) ?></th><th><?= $block->escapeHtml(__('Total (SAR)')) ?></th><th><?= $block->escapeHtml(__('Refunded (SAR)')) ?></th><th><?= $block->escapeHtml(__('Status')) ?></th></tr>
+            <?php foreach ($f['recent'] as $o): ?>
+                <tr>
+                    <td><a href="<?= $block->escapeUrl($block->orderUrl((int)$o['entity_id'])) ?>">#<?= $block->escapeHtml($o['increment_id']) ?></a></td>
+                    <td><?= $block->escapeHtml($block->localTime((string)$o['created_at'])) ?></td>
+                    <td><?= $block->escapeHtml($o['customer']) ?></td>
+                    <td><?= $block->escapeHtml(__($entryLabels[$o['entry']] ?? 'Checkout')) ?></td>
+                    <td><?= isset($confirmedLabels[(string)$o['confirmed_by']]) ? $block->escapeHtml(__($confirmedLabels[(string)$o['confirmed_by']])) : '&ndash;' ?></td>
+                    <td><?= $block->escapeHtml($block->money((float)$o['grand_total'])) ?></td>
+                    <?php $refunded = (float)$o['total_refunded']; $fully = $refunded > 0 && $refunded >= (float)$o['grand_total'] - 0.005; ?>
+                    <td><?= $refunded > 0 ? $block->escapeHtml($block->money($refunded)) : '&ndash;' ?></td>
+                    <td><?php if ($refunded > 0): ?><span class="ai__st ai__st--wait"><?= $block->escapeHtml($fully ? __('Refunded') : __('Partly refunded')) ?></span><?php elseif ($o['pay_status'] === 'review'): ?><span class="ai__st ai__st--bad"><?= $block->escapeHtml(__('Needs review')) ?></span><?php else: ?><span class="ai__st ai__st--<?= $block->escapeHtmlAttr($statusClass((string)$o['status'])) ?>"><?= $block->escapeHtml($o['status']) ?></span><?php endif; ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+        <div class="ai__empty" style="text-align:end;padding-bottom:0"><a href="<?= $block->escapeUrl($block->getUrl('sales/order')) ?>"><?= $block->escapeHtml(__('View all orders')) ?> &rarr;</a></div>
+        <?php endif; ?>
+    </div>
+</div>

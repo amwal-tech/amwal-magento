@@ -3,70 +3,41 @@
     <default>
         <payment>
             <amwal_payments>
+                <active>0</active>
                 <title>Amwal</title>
-                <active>1</active>
-                <order_confirmed_status>processing</order_confirmed_status>
-                <merchant_id></merchant_id>
                 <model>AmwalPaymentMethodFacade</model>
                 <group>amwal_payments_group</group>
                 <can_use_checkout>1</can_use_checkout>
-                <create_user_on_order>0</create_user_on_order>
-                <phone_number_format>raw</phone_number_format>
-                <phone_number_trim_whitespace>0</phone_number_trim_whitespace>
-                <use_base_currency>0</use_base_currency>
+                <can_authorize>0</can_authorize>
+                <can_capture>0</can_capture>
                 <can_refund>1</can_refund>
                 <can_refund_partial_per_invoice>1</can_refund_partial_per_invoice>
-                <regular_checkout_active>1</regular_checkout_active>
-                <hide_proceed_to_checkout>1</hide_proceed_to_checkout>
-                <express_checkout_active>1</express_checkout_active>
-                <style_css><![CDATA[.amwal-express-checkout-button.product-detail-page,  .box-tocart .action.tocart{ width: 70%; } @media (max-width: 767px) { .amwal-express-checkout-button.product-detail-page { width: unset; } .catalog-product-view .hydrated center { text-align: right; background: #fff; position: fixed; bottom: 0; left: 0; z-index: 9999; width: 100%; } .button-text { padding-left: 0 !important; } .products-grid .product-item-actions .amwal-express-checkout-button { width: 90% !important; } } .product-item-actions .actions-primary{ width: 100%; } ]]></style_css>
-                <use_system_country_settings>1</use_system_country_settings>
-                <sentry_report>1</sentry_report>
-                <cronjob_enable>1</cronjob_enable>
-                <order_status_changed_customer_email>1</order_status_changed_customer_email>
-                <order_status_changed_admin_email>1</order_status_changed_admin_email>
-                <show_discount_ribbon>1</show_discount_ribbon>
-                <enable_pre_checkout_trigger>1</enable_pre_checkout_trigger>
-                <virtual_items_support>0</virtual_items_support>
-                <module_type>lite</module_type>
-                <enable_bank_installments>1</enable_bank_installments>
-                <regular_checkout_redirect>0</regular_checkout_redirect>
-                <redirect_on_load_click>0</redirect_on_load_click>
-                <product_promotions>1</product_promotions>
-                <cart_promotions>1</cart_promotions>
-                <checkout_promotions>1</checkout_promotions>
+                <is_gateway>0</is_gateway>
+                <merchant_id></merchant_id>
+                <quick_checkout_enabled>0</quick_checkout_enabled>
+                <quick_checkout_cart>1</quick_checkout_cart>
+                <resume_enabled>1</resume_enabled>
+                <ga_enabled>1</ga_enabled>
+                <link_expiry_minutes>15</link_expiry_minutes>
+                <debug_mode>0</debug_mode>
+                <sentry_enabled>1</sentry_enabled>
+                <sentry_dsn>https://17c9ec84f8878111e96dd6b9609032c4@o4509389080690688.ingest.us.sentry.io/4512123275313152</sentry_dsn>
+                <installment_widget_enabled>1</installment_widget_enabled>
                 <api_url><![CDATA[https://backend.sa.amwal.tech]]></api_url>
                 <pay_url><![CDATA[https://pay.sa.amwal.tech]]></pay_url>
             </amwal_payments>
-            <amwal_payments_apple_pay>
-                <title>Amwal apple pay</title>
-                <active>1</active>
-                <model>Amwal\Payments\Model\ApplePay</model>
-                <group>amwal_payments_group</group>
-                <is_gateway>1</is_gateway>
-                <can_use_checkout>1</can_use_checkout>
-                <can_refund>1</can_refund>
-                <can_refund_partial_per_invoice>1</can_refund_partial_per_invoice>
-            </amwal_payments_apple_pay>
             <amwal_payments_bank_installments>
-                <title>Amwal Bank Installments</title>
                 <active>1</active>
-                <model>Amwal\Payments\Model\BankInstallments</model>
+                <title>Amwal Bank Installments</title>
+                <model>AmwalBankInstallmentsMethodFacade</model>
                 <group>amwal_payments_group</group>
-                <is_gateway>1</is_gateway>
                 <can_use_checkout>1</can_use_checkout>
+                <can_authorize>0</can_authorize>
+                <can_capture>0</can_capture>
                 <can_refund>1</can_refund>
                 <can_refund_partial_per_invoice>1</can_refund_partial_per_invoice>
+                <is_gateway>0</is_gateway>
             </amwal_payments_bank_installments>
         </payment>
-        <dev>
-            <js>
-                <minify_exclude>
-                    <amwal_react_src_dist>/react-src/dist/</amwal_react_src_dist>
-                    <amwal_react_src_node_modules>/react-src/node_modules/</amwal_react_src_node_modules>
-                    <amwal_react_button>/amwal-magento-react-button/</amwal_react_button>
-                </minify_exclude>
-            </js>
-        </dev>
     </default>
 </config>

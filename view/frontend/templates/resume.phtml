@@ -1,0 +1,8 @@
+<?php
+/** @var \Amwal\Payments\Block\Widget\Resume $block */
+$json = $block->getResumeConfigJson();
+if ($json === null) {
+    return;
+}
+?>
+<script type="text/x-magento-init"><?= /* @noEscape */ $json ?></script>

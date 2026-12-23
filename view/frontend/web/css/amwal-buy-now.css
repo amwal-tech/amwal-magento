@@ -1,0 +1,368 @@
+/* Product page button: same look as Amwal's own quick-checkout button. */
+.amwal-buy-now { margin: 1rem 0; }
+.amwal-buy-now__button { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.2rem; width: 100%; min-height: 4.8rem; padding: 0 2rem; font-size: 1.5rem; font-weight: 600; color: #fff; background: #000; border: 0; border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); cursor: pointer; transition: background .15s, box-shadow .15s, transform .15s; }
+.amwal-buy-now__button::before { content: none; }
+
+.amwal-buy-now__button:disabled { opacity: .6; cursor: wait; }
+.amwal-buy-now__error { margin: .8rem 0 0; color: #b3261e; font-size: 1.3rem; }
+
+/* Address form: the Amwal checkout look (cream card, grouped white inputs, black pill button). */
+.amwal-bn { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 1.6rem; background: rgba(15, 15, 15, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: amwal-fade .18s ease-out; }
+.amwal-bn__card { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 560px; height: min(860px, 94vh); overflow: hidden; background: #f3f2ee; border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); color: #111; animation: amwal-pop .22s ease-out; }
+.amwal-bn__bar { position: relative; display: flex; align-items: center; justify-content: center; flex: none; padding: 2rem 2.4rem 0; min-height: 4.6rem; }
+.amwal-bn__close { position: absolute; top: 1.8rem; inset-inline-end: 2rem; width: 3rem; height: 3rem; padding: 0; font-size: 2.4rem; line-height: 1; color: #111; background: none; border: 0; cursor: pointer; }
+.amwal-bn__logo { display: block; height: 2.2rem; width: auto; }
+.amwal-bn__head { flex: none; padding: 2.4rem 2.4rem .8rem; }
+.amwal-bn__title { margin: 0 0 .6rem; font-size: 2.4rem; font-weight: 800; letter-spacing: -.02em; }
+.amwal-bn__sub { margin: 0; font-size: 1.5rem; color: #6b6a65; }
+.amwal-bn__fields { flex: 1 1 auto; overflow: auto; padding: 1.2rem 2.4rem 1.6rem; }
+.amwal-bn__label { margin: 1.6rem 0 .8rem; font-size: 1.3rem; font-weight: 600; color: #222; }
+.amwal-bn__group { overflow: hidden; background: #fff; border: 1px solid #e3e1da; border-radius: 14px; }
+.amwal-bn__row { display: flex; }
+.amwal-bn__row + .amwal-bn__row { border-top: 1px solid #ecebe6; }
+.amwal-bn__row input { flex: 1 1 0; min-width: 0; width: 100%; height: 4.4rem; padding: 0 1.4rem; font-size: 1.5rem; color: #111; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+/* shipping */
+.amwal-bn__shipping { display: grid; gap: .8rem; }
+.amwal-bn__shipping--loading { opacity: .5; }
+.amwal-bn__section { transition: opacity .25s; }
+.amwal-bn__section + .amwal-bn__section { margin-top: .4rem; }
+.amwal-bn__section--locked { opacity: .35; }
+.amwal-bn__section--locked input { pointer-events: none; }
+.amwal-bn__invalid { background: #fdf0ee !important; }
+.amwal-bn__row--phone { align-items: center; }
+.amwal-bn__dial { display: flex; align-items: center; gap: .7rem; flex: none; height: 4.4rem; padding: 0 1.2rem; font-size: 1.5rem; font-weight: 600; border-inline-end: 1px solid #ecebe6; background: #fafaf8; }
+.amwal-bn__flag { width: 2.4rem; height: 1.6rem; border-radius: 2px; background: #006c35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Crect x='7' y='4.5' width='10' height='2' rx='1' fill='%23fff'/%3E%3Cpath d='M6 11h12' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") center/cover no-repeat; }
+.amwal-bn__row input + input { border-inline-start: 1px solid #ecebe6; }
+.amwal-bn__row select { flex: 1 1 0; min-width: 0; width: 100%; height: 4.4rem; padding: 0 1.2rem; font-size: 1.5rem; color: #111; background-color: transparent; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
+.amwal-bn__row select:focus { background-color: #fafaf8; outline: 0; box-shadow: none; }
+.amwal-bn__row > * + select, .amwal-bn__row > select + input { border-inline-start: 1px solid #ecebe6; }
+.amwal-bn__row [hidden] { display: none !important; }
+.amwal-bn__row input::placeholder { color: #9a988f; }
+.amwal-bn__row input:focus { background: #fafaf8; outline: 0; box-shadow: none; }
+.amwal-bn__methods { display: grid; align-content: start; gap: .8rem; }
+.amwal-bn__method { display: flex; align-items: center; gap: 1.2rem; padding: 1.3rem 1.5rem; margin: 0; background: #fff; border: 1.5px solid #e3e1da; border-radius: 14px; cursor: pointer; }
+.amwal-bn__method input { position: absolute; opacity: 0; pointer-events: none; }
+.amwal-bn__radio { flex: none; width: 2rem; height: 2rem; border: 2px solid #b9b7af; border-radius: 50%; box-sizing: border-box; }
+.amwal-bn__method input:checked ~ .amwal-bn__radio { border: 6px solid #111; }
+.amwal-bn__method:has(input:checked) { border-color: #111; }
+.amwal-bn__method-name { flex: 1; display: grid; }
+.amwal-bn__method-name b { font-size: 1.5rem; }
+.amwal-bn__method-name small { font-size: 1.2rem; color: #6b6a65; }
+.amwal-bn__method-price { font-size: 1.5rem; white-space: nowrap; }
+.amwal-bn__foot > .amwal-bn__error { margin: 0 0 1rem; }
+.amwal-bn__error strong { display: block; margin-bottom: .2rem; }
+.amwal-bn__error { margin: 0 2.4rem 1rem; padding: 1rem 1.2rem; font-size: 1.3rem; color: #8c1d18; background: #fbe9e7; border-radius: 12px; }
+.amwal-bn__foot { flex: none; padding: 1.6rem 2.4rem 1.6rem; background: #f7f7f5; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 18px rgba(0, 0, 0, .06); }
+.amwal-bn__submit { display: block; width: 100%; height: 5rem; font-size: 1.6rem; font-weight: 700; color: #fff; background: #0c0c0c; border: 0; border-radius: 999px; cursor: pointer; }
+.amwal-bn__submit:disabled { opacity: .6; cursor: wait; }
+.amwal-bn__back { display: block; margin: 1rem auto 0; padding: 0; font-size: 1.3rem; color: #111; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.amwal-bn__secure { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 1.1rem 0 0; font-size: 1.2rem; color: #6b6a65; }
+.amwal-bn__lock { width: 1.2rem; height: 1.4rem; border: 2px solid #3b6fd8; border-radius: 4px 4px 7px 7px; box-sizing: border-box; }
+.amwal-bn [hidden] { display: none !important; }
+@media (max-width: 600px) {
+    .amwal-bn { align-items: flex-end; padding: 0; }
+    .amwal-bn__card { max-width: none; height: 94vh; border-radius: 22px 22px 0 0; animation: amwal-sheet .25s ease-out; }
+}
+
+/* While Amwal's page is being prepared the button shows progress; the same card then becomes the payment frame. */
+.amwal-bn__submit--loading { display: flex; align-items: center; justify-content: center; gap: 1rem; opacity: 1 !important; cursor: progress !important; }
+.amwal-bn__submit--loading::before { content: ""; width: 1.8rem; height: 1.8rem; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: amwal-spin .8s linear infinite; }
+.amwal-bn__submit--loading::after { content: "…"; margin-inline-start: -.8rem; }
+
+/* Phone verification: part of the phone field, inside the same white group. */
+.amwal-bn__phone-status { flex: none; width: 2.2rem; height: 2.2rem; margin-inline-end: 1.2rem; align-self: center; border-radius: 50%; opacity: 0; transition: opacity .2s; }
+.amwal-bn__phone-status--sending { opacity: 1; border: 2px solid #d8d6cf; border-top-color: #111; animation: amwal-spin .8s linear infinite; }
+.amwal-bn__phone-status--verified { opacity: 1; display: flex; align-items: center; gap: .5rem; width: auto; height: 2.6rem; padding: 0 1rem 0 .5rem; font-size: 1.2rem; font-weight: 700; color: #14532d; background: #eef7f0; border-radius: 999px; }
+.amwal-bn__phone-status--verified::before { content: ""; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #1f7a3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat; }
+.amwal-bn__phone-status--verified::after { content: attr(data-label); }
+.amwal-bn__row--otp { display: block; padding: 1.1rem 1.4rem 1.2rem; background: #fafaf8; animation: amwal-arrive-in .25s ease-out; }
+.amwal-bn__row--otp[hidden] { display: none; }
+.amwal-bn__otp-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+.amwal-bn__otp-sub { margin: 0; font-size: 1.25rem; color: #6b6a65; }
+.amwal-bn__otp-sub bdi { color: #111; font-weight: 600; }
+.amwal-bn__otp-test { flex: none; padding: .3rem .9rem; font-size: 1.1rem; font-weight: 700; color: #7a5b00; background: #fff4cf; border-radius: 999px; }
+.amwal-bn__otp-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.amwal-bn__otp-boxes { display: flex; gap: .7rem; }
+.amwal-bn__otp-boxes input { width: 4.2rem; height: 4.8rem; padding: 0; font-size: 2rem; font-weight: 700; text-align: center; color: #111; background: #fff; border: 1.5px solid #e1dfd8; border-radius: 12px; box-shadow: none; transition: border-color .15s; }
+.amwal-bn__otp-boxes input:focus { border-color: #111; outline: 0; box-shadow: 0 0 0 3px rgba(17, 17, 17, .08); }
+.amwal-bn__otp-boxes--busy input { opacity: .55; pointer-events: none; }
+.amwal-bn__otp-boxes--error input { border-color: #c4352c; background: #fdf0ee; }
+.amwal-bn__otp-boxes--error { animation: amwal-shake .35s; }
+.amwal-bn__otp-resend { flex: none; padding: .4rem 0; font-size: 1.25rem; font-weight: 600; color: #111; text-decoration: underline; background: none; border: 0; cursor: pointer; text-align: end; }
+.amwal-bn__otp-resend:disabled { color: #9a988f; text-decoration: none; cursor: default; }
+.amwal-bn__otp-msg { margin: .8rem 0 0; font-size: 1.25rem; color: #b3261e; }
+.amwal-bn__otp-msg:empty { display: none; }
+@keyframes amwal-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes amwal-arrive-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 400px) { .amwal-bn__otp-boxes input { width: 3.6rem; height: 4.4rem; } .amwal-bn__otp-boxes { gap: .5rem; } }
+
+/* Placeholders until the customer has entered the information */
+.amwal-bn__shipping--placeholder .amwal-bn__method--ghost { pointer-events: none; opacity: .75; background: #fafaf8; border-style: dashed; }
+.amwal-bn__shipping--placeholder .amwal-bn__radio { border-color: #d3d1c9; }
+.amwal-bn__skeleton { display: block; width: 12rem; height: 1.2rem; margin: .3rem 0; border-radius: 6px; background: linear-gradient(90deg, #ecebe6 25%, #f7f6f2 50%, #ecebe6 75%); background-size: 200% 100%; animation: amwal-shimmer 1.6s linear infinite; }
+.amwal-bn__skeleton--short { width: 7rem; }
+.amwal-bn__skeleton--price { width: 5rem; margin: 0; }
+.amwal-bn__hint { margin: .6rem .2rem 0; font-size: 1.25rem; color: #8a887f; }
+.amwal-bn__shipping--loading .amwal-bn__skeleton { animation-duration: .8s; }
+.amwal-bn__shake { animation: amwal-shake .35s; }
+@keyframes amwal-shimmer { to { background-position: -200% 0; } }
+
+/* The theme styles every button on :hover/:focus/:active (grey text, grey background) and beats a plain
+   class, so each state is set here with enough weight to keep the text readable. */
+.amwal-buy-now .amwal-buy-now__button:hover,
+.amwal-buy-now .amwal-buy-now__button:focus,
+.amwal-buy-now .amwal-buy-now__button:active { color: #fff; border: 0; text-decoration: none; }
+.amwal-buy-now .amwal-buy-now__button:hover:not(:disabled) { background: #262626; box-shadow: 0 8px 18px rgba(0, 0, 0, .24); transform: translateY(-1px); }
+.amwal-buy-now .amwal-buy-now__button:active:not(:disabled) { background: #000; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transform: none; }
+.amwal-buy-now .amwal-buy-now__button:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+
+.amwal-bn .amwal-bn__submit:hover,
+.amwal-bn .amwal-bn__submit:focus,
+.amwal-bn .amwal-bn__submit:active { color: #fff; border: 0; text-decoration: none; box-shadow: none; }
+.amwal-bn .amwal-bn__submit:hover:not(:disabled) { background: #262626; }
+.amwal-bn .amwal-bn__submit:active:not(:disabled) { background: #000; transform: scale(.99); }
+.amwal-bn .amwal-bn__submit:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.amwal-bn .amwal-bn__close:hover,
+.amwal-bn .amwal-bn__close:focus,
+.amwal-bn .amwal-bn__close:active { color: #111; background: rgba(0, 0, 0, .07); border: 0; box-shadow: none; border-radius: 50%; }
+.amwal-bn .amwal-bn__otp-resend:hover,
+.amwal-bn .amwal-bn__otp-resend:focus,
+.amwal-bn .amwal-bn__otp-resend:active { color: #111; background: none; border: 0; box-shadow: none; }
+.amwal-bn .amwal-bn__otp-resend:disabled:hover { color: #9a988f; }
+
+.amwal-bn__shipping { transition: opacity .25s; }
+.amwal-bn__shipping--locked { opacity: .35; pointer-events: none; }
+
+/* Country picker: flag + dial code button, and a searchable list like Amwal's. */
+.amwal-bn button.amwal-bn__dial { display: flex; align-items: center; gap: .7rem; flex: none; height: 4.4rem; padding: 0 1.2rem; margin: 0; font-size: 1.5rem; font-weight: 600; color: #111; background: #fafaf8; border: 0; border-inline-end: 1px solid #ecebe6; border-radius: 0; box-shadow: none; cursor: pointer; }
+.amwal-bn button.amwal-bn__dial:hover,
+.amwal-bn button.amwal-bn__dial:focus,
+.amwal-bn button.amwal-bn__dial:active { color: #111; background: #f1f0ec; border: 0; border-inline-end: 1px solid #ecebe6; box-shadow: none; }
+.amwal-bn button.amwal-bn__dial:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
+.amwal-bn__flag-emoji { font-size: 2rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.amwal-bn__dial-caret { width: .7rem; height: .7rem; margin-inline-start: .2rem; border-right: 2px solid #6b6a65; border-bottom: 2px solid #6b6a65; transform: translateY(-2px) rotate(45deg); }
+.amwal-bn__cc { position: absolute; inset-inline: 2.4rem; z-index: 6; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid #e3e1da; border-radius: 16px; box-shadow: 0 14px 36px rgba(0, 0, 0, .2); animation: amwal-arrive-in .15s ease-out; }
+.amwal-bn__cc-head { flex: none; padding: 1rem 1rem .6rem; }
+.amwal-bn__cc-search { width: 100%; height: 4rem; padding: 0 1.2rem 0 3.6rem; font-size: 1.4rem; color: #111; background: #f6f5f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6' fill='none' stroke='%236b6a65' stroke-width='2'/%3E%3Cpath d='M15 15l5 5' stroke='%236b6a65' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 1.1rem center / 1.8rem; border: 1px solid transparent; border-radius: 12px; box-shadow: none; }
+.amwal-bn__cc-search:focus { background-color: #fff; border-color: #111; outline: 0; }
+[dir="rtl"] .amwal-bn__cc-search { padding: 0 3.6rem 0 1.2rem; background-position: right 1.1rem center; }
+.amwal-bn__cc-list { flex: 1 1 auto; margin: 0; padding: .4rem .6rem .8rem; overflow-y: auto; list-style: none; }
+.amwal-bn__cc-item { display: flex; align-items: center; gap: 1.2rem; margin: 0; padding: .9rem 1rem; font-size: 1.45rem; border-radius: 10px; cursor: pointer; }
+.amwal-bn__cc-item[hidden] { display: none; }
+.amwal-bn__cc-item:hover,
+.amwal-bn__cc-item--active { background: #f1f4e6; }
+.amwal-bn__cc-item--selected { background: #eaf0d4; font-weight: 600; }
+.amwal-bn__cc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amwal-bn__cc-dial { flex: none; color: #6b6a65; font-size: 1.3rem; }
+
+/* Order summary sheet */
+.amwal-bn__summary { flex: none; margin: 1.4rem 2.4rem 0; background: #fff; border: 1px solid #e3e1da; border-radius: 14px; overflow: hidden; }
+.amwal-bn .amwal-bn__summary-toggle { display: flex; align-items: center; gap: .8rem; width: 100%; padding: 1.4rem 1.6rem; font-size: 1.4rem; color: #111; text-align: start; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
+.amwal-bn__summary-title { font-weight: 700; }
+.amwal-bn__summary-count { flex: 1 1 auto; color: #6b6a65; }
+.amwal-bn__summary-total { font-weight: 800; }
+.amwal-bn__chev { flex: none; width: .8rem; height: .8rem; margin-inline-start: .4rem; border: solid #6b6a65; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.amwal-bn__summary-toggle[aria-expanded=true] .amwal-bn__chev { transform: rotate(-135deg); }
+.amwal-bn__summary-body { max-height: 22rem; overflow: auto; padding: 0 1.4rem 1.2rem; border-top: 1px solid #ecebe6; animation: amwal-arrive-in .2s ease-out; }
+.amwal-bn__line { display: flex; gap: .8rem; padding: .9rem 0; font-size: 1.4rem; border-bottom: 1px solid #f1f0ec; }
+.amwal-bn__line-name { flex: 1 1 auto; min-width: 0; }
+.amwal-bn__line-qty { color: #6b6a65; }
+.amwal-bn__line-price { font-weight: 600; white-space: nowrap; }
+.amwal-bn__sum-rows { padding-top: .8rem; }
+.amwal-bn__sum-row { display: flex; justify-content: space-between; padding: .3rem 0; font-size: 1.4rem; color: #6b6a65; }
+.amwal-bn__sum-row--total { margin-top: .4rem; padding-top: .9rem; font-size: 1.6rem; font-weight: 800; color: #111; border-top: 1px solid #ecebe6; }
+.amwal-bn .amwal-bn__summary-toggle:hover,
+.amwal-bn .amwal-bn__summary-toggle:focus,
+.amwal-bn .amwal-bn__summary-toggle:active { color: #111; background: #fafaf8; border: 0; box-shadow: none; }
+@media (max-width: 600px) { .amwal-bn__summary { margin-inline: 1.6rem; } }
+.amwal-buy-now[hidden] { display: none !important; }
+.amwal-bn__grab { display: none; }
+
+/* Phones: a proper bottom sheet. */
+@media (max-width: 600px) {
+    .amwal-bn { align-items: flex-end; padding: 0; background: rgba(15, 15, 15, .5); }
+    .amwal-bn__card { height: auto; max-height: 92vh; max-height: 92dvh; min-height: 62vh; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .25); animation: amwal-sheet .32s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+    .amwal-bn__bar { padding-top: 2.2rem; touch-action: none; }
+    .amwal-bn__grab { display: block; position: absolute; top: .8rem; left: 50%; width: 4.2rem; height: .5rem; margin-left: -2.1rem; background: #cfcdc5; border-radius: 99px; }
+    .amwal-bn__close { top: 1.6rem; width: 3.6rem; height: 3.6rem; background: rgba(0, 0, 0, .06); border-radius: 50%; }
+    .amwal-bn__head { padding: 1.4rem 1.8rem .6rem; }
+    .amwal-bn__title { font-size: 2.2rem; }
+    .amwal-bn__fields { padding: .6rem 1.6rem 1.2rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .amwal-bn__summary { margin: 1.2rem 1.6rem 0; }
+    .amwal-bn__row input, .amwal-bn__row select, .amwal-bn__cc-search { height: 4.8rem; font-size: 16px; }
+    .amwal-bn__otp-boxes input { font-size: 16px; }
+    .amwal-bn__method { min-height: 5.6rem; }
+    .amwal-bn__foot { padding: 1rem 1.6rem calc(1rem + env(safe-area-inset-bottom)); box-shadow: 0 -8px 16px -8px rgba(0, 0, 0, .08); }
+    .amwal-bn__submit { height: 5.2rem; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) { .amwal-bn__card { animation: none; } }
+
+/* Welcome back: returning shopper confirms and pays. */
+.amwal-bn__welcome { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.amwal-bn__welcome-body { flex: 1 1 auto; overflow: auto; padding: 1.4rem 2.4rem 1.2rem; }
+.amwal-bn__welcome-box { margin-top: 1.4rem; padding: .4rem 1.4rem; }
+.amwal-bn__wl-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; font-size: 1.5rem; }
+.amwal-bn__wl-row + .amwal-bn__wl-row { border-top: 1px solid #ecebe6; }
+.amwal-bn__wl-row--sub { padding-top: 0; border-top: 0 !important; margin-top: -.4rem; color: #6b6a65; font-size: 1.4rem; }
+.amwal-bn__wl-k { color: #6b6a65; }
+.amwal-bn__wl-row--total { font-size: 1.7rem; font-weight: 800; }
+.amwal-bn__wl-link, .amwal-bn__wl-link:hover { color: #111; font-size: 1.3rem; text-decoration: underline; }
+.amwal-bn__wl-other { margin: 1.6rem 0 0; text-align: center; font-size: 1.3rem; color: #6b6a65; }
+.amwal-bn__card--welcome > .amwal-bn__head,
+.amwal-bn__card--welcome > .amwal-bn__summary,
+.amwal-bn__card--welcome > .amwal-bn__fields,
+.amwal-bn__card--welcome > .amwal-bn__error,
+.amwal-bn__card--welcome > .amwal-bn__foot { display: none; }
+.amwal-bn__card--welcome { min-height: 0; }
+@media (max-width: 600px) { .amwal-bn__welcome-body { padding: 1.2rem 1.6rem; } .amwal-bn__card--welcome { min-height: 56vh; } }
+
+/* "Your payment is still waiting": cart link, return bar, close prompt. */
+.amwal-buy-now__again, .amwal-buy-now .amwal-buy-now__again:hover, .amwal-buy-now .amwal-buy-now__again:focus { display: block; margin: .8rem auto 0; padding: 0; font-size: 1.3rem; color: #444; text-decoration: underline; background: none; border: 0; box-shadow: none; cursor: pointer; }
+.amwal-buy-now__again[hidden] { display: none !important; }
+.amwal-resume-bar { position: fixed; z-index: 99999; left: 50%; bottom: 1.6rem; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2rem; width: calc(100% - 3.2rem); max-width: 52rem; padding: 1rem 1.2rem 1rem 1.6rem; font-size: 1.4rem; color: #fff; background: #0c0c0c; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); animation: amwal-arrive-in .25s ease-out; margin-bottom: env(safe-area-inset-bottom); }
+.amwal-resume-bar[hidden] { display: none !important; }
+.amwal-resume-bar__text { flex: 1 1 auto; min-width: 0; }
+.amwal-resume-bar__text span { opacity: .75; }
+.amwal-resume-bar .amwal-resume-bar__go, .amwal-resume-bar .amwal-resume-bar__go:hover, .amwal-resume-bar .amwal-resume-bar__go:focus { flex: none; padding: .7rem 1.6rem; font-size: 1.3rem; font-weight: 700; color: #111; background: #fff; border: 0; border-radius: 99px; box-shadow: none; cursor: pointer; }
+.amwal-resume-bar .amwal-resume-bar__x, .amwal-resume-bar .amwal-resume-bar__x:hover, .amwal-resume-bar .amwal-resume-bar__x:focus { flex: none; width: 2.8rem; height: 2.8rem; padding: 0; font-size: 2rem; line-height: 1; color: #fff; background: none; border: 0; box-shadow: none; cursor: pointer; }
+.amwal-resume { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 1.6rem; background: rgba(15, 15, 15, .55); animation: amwal-fade .18s ease-out; }
+.amwal-resume__card { width: 100%; max-width: 40rem; padding: 2.4rem; text-align: center; color: #111; background: #f3f2ee; border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); animation: amwal-pop .22s ease-out; }
+.amwal-resume__logo { display: block; height: 2.2rem; margin: 0 auto 1.6rem; }
+.amwal-resume__title { margin: 0 0 .6rem; font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; }
+.amwal-resume__text { margin: 0 0 .4rem; font-size: 1.7rem; font-weight: 700; }
+.amwal-resume__sub { margin: 0 0 2rem; font-size: 1.4rem; color: #6b6a65; }
+.amwal-resume .amwal-resume__go, .amwal-resume .amwal-resume__go:hover, .amwal-resume .amwal-resume__go:focus { display: block; width: 100%; height: 5rem; font-size: 1.6rem; font-weight: 700; color: #fff; background: #0c0c0c; border: 0; border-radius: 99px; box-shadow: none; cursor: pointer; }
+.amwal-resume .amwal-resume__go:hover { background: #262626; }
+.amwal-resume .amwal-resume__later, .amwal-resume .amwal-resume__later:hover, .amwal-resume .amwal-resume__later:focus { display: block; margin: 1.2rem auto 0; padding: 0; font-size: 1.4rem; color: #444; text-decoration: underline; background: none; border: 0; box-shadow: none; cursor: pointer; }
+@media (max-width: 600px) {
+    .amwal-resume { align-items: flex-end; padding: 0; }
+    .amwal-resume__card { max-width: none; border-radius: 24px 24px 0 0; padding-bottom: calc(2.4rem + env(safe-area-inset-bottom)); animation: amwal-sheet .3s cubic-bezier(.2, .8, .2, 1); }
+    .amwal-resume-bar { bottom: 1rem; }
+}
+.amwal-buy-now__button--resume { justify-content: space-between; gap: .8rem; padding: 0 1rem 0 1.4rem; white-space: nowrap; }
+.amwal-buy-now__button--resume::before { display: none; }
+.amwal-buy-now__resume-label { flex: 1 1 auto; text-align: start; font-size: 1.5rem; font-weight: 700; }
+.amwal-buy-now__amount { flex: none; padding: .5rem 1rem; font-size: 1.3rem; font-weight: 700; background: rgba(255, 255, 255, .18); border-radius: 99px; }
+.amwal-resume-bar__logo { flex: none; display: block; height: 1.8rem; width: auto; filter: brightness(0) invert(1); }
+.amwal-resume-bar { gap: 1.4rem; padding: 1.1rem 1.2rem 1.1rem 1.8rem; max-width: 56rem; border-radius: 16px; }
+.amwal-resume-bar__logo { padding-inline-end: 1.4rem; height: 2rem; box-sizing: content-box; border-inline-end: 1px solid rgba(255, 255, 255, .22); }
+.amwal-resume-bar__text { display: flex; flex-direction: column; gap: .2rem; line-height: 1.25; }
+.amwal-resume-bar__title { font-size: 1.4rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amwal-resume-bar__sub { font-size: 1.2rem; opacity: .7; white-space: nowrap; }
+.amwal-resume-bar .amwal-resume-bar__go { padding: .9rem 2rem; }
+@media (max-width: 480px) { .amwal-resume-bar { gap: 1rem; padding-inline-start: 1.2rem; } .amwal-resume-bar__logo { display: none; } }
+
+/* Searchable country and state lists (the theme styles bare buttons and inputs, so these win by specificity) */
+.amwal-bn .amwal-bn__pickwrap { display: flex; flex: 1 1 0; min-width: 0; }
+.amwal-bn .amwal-bn__pickwrap select { display: none; }
+.amwal-bn .amwal-bn__pickwrap + .amwal-bn__pickwrap, .amwal-bn .amwal-bn__pickwrap + input { border-inline-start: 1px solid #ecebe6; }
+.amwal-bn .amwal-bn__row button.amwal-bn__pickbtn { flex: 1 1 0; display: block; width: 100%; min-width: 0; height: 4.4rem; margin: 0; padding: 0 3rem 0 1.4rem; font: inherit; font-size: 1.5rem; font-weight: 400; line-height: 4.4rem; text-align: start; color: #111; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a988f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1.2rem center; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; text-transform: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[dir=rtl] .amwal-bn .amwal-bn__row button.amwal-bn__pickbtn { background-position: left 1.2rem center; padding: 0 1.4rem 0 3rem; }
+.amwal-bn .amwal-bn__row button.amwal-bn__pickbtn:hover, .amwal-bn .amwal-bn__row button.amwal-bn__pickbtn:focus { color: #111; background-color: #fafaf8; border: 0; box-shadow: none; outline: 0; }
+.amwal-bn .amwal-bn__row button.amwal-bn__pickbtn--empty { color: #9a988f; }
+.amwal-bn .amwal-bn__pick { border-top: 1px solid #ecebe6; background: #fff; }
+.amwal-bn .amwal-bn__pick input.amwal-bn__pick-search { display: block; width: 100%; height: 4.4rem; margin: 0; padding: 0 1.4rem; font-size: 1.5rem; color: #111; border: 0; border-bottom: 1px solid #ecebe6; border-radius: 0; box-shadow: none; background: #fafaf8; }
+.amwal-bn .amwal-bn__pick-items { max-height: 20rem; margin: 0; padding: 0; overflow: auto; list-style: none; overscroll-behavior: contain; }
+.amwal-bn .amwal-bn__pick-item, .amwal-bn .amwal-bn__pick-none { margin: 0; padding: 1.1rem 1.4rem; font-size: 1.5rem; color: #111; cursor: pointer; }
+.amwal-bn .amwal-bn__pick-item:hover { background: #f5f4f0; }
+.amwal-bn .amwal-bn__pick-item--on { font-weight: 600; }
+.amwal-bn .amwal-bn__pick-none { color: #9a988f; cursor: default; }
+@media (max-width: 767px) { .amwal-bn .amwal-bn__row button.amwal-bn__pickbtn, .amwal-bn .amwal-bn__pick input.amwal-bn__pick-search { height: 4.8rem; font-size: 16px; } .amwal-bn .amwal-bn__row button.amwal-bn__pickbtn { line-height: 4.8rem; } }
+
+.amwal-bn .amwal-bn__row[hidden] { display: none !important; }
+.amwal-bn .amwal-bn__row input[name=postcode] { text-transform: uppercase; }
+.amwal-bn .amwal-bn__row input[name=postcode]::placeholder { text-transform: none; }
+
+/* Discount code */
+.amwal-bn .amwal-bn__coupon { flex: none; margin: 0 0 1.6rem; padding: 0; }
+.amwal-bn .amwal-bn__tag { flex: none; width: 1.8rem; height: 1.8rem; background: #6b6963; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.amwal-bn .amwal-bn__plus { position: relative; flex: none; width: 1.4rem; height: 1.4rem; }
+.amwal-bn .amwal-bn__plus::before, .amwal-bn .amwal-bn__plus::after { content: ""; position: absolute; top: 50%; left: 50%; background: #6b6963; border-radius: 2px; transform: translate(-50%, -50%); }
+.amwal-bn .amwal-bn__plus::before { width: 100%; height: 2px; }
+.amwal-bn .amwal-bn__plus::after { width: 2px; height: 100%; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-toggle { display: flex; align-items: center; gap: 1rem; width: 100%; height: 4.4rem; margin: 0; padding: 0 1.4rem; font: inherit; font-size: 1.4rem; font-weight: 500; color: #3d3b36; text-align: start; background: #fff; border: 1px solid #ecebe6; border-radius: 1.2rem; box-shadow: none; cursor: pointer; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-toggle:hover { color: #111; background: #fff; border-color: #e3e1da; }
+.amwal-bn .amwal-bn__coupon-toggle > span { flex: 1 1 auto; }
+.amwal-bn .amwal-bn__coupon-field { display: flex; align-items: center; gap: 1rem; height: 4.8rem; padding: 0 .6rem 0 1.4rem; background: #fff; border: 1px solid #e3e1da; border-radius: 1.2rem; }
+.amwal-bn .amwal-bn__coupon-field:focus-within { border-color: #514943; box-shadow: 0 0 0 3px rgba(81, 73, 67, .12); }
+.amwal-bn .amwal-bn__coupon-field--error, .amwal-bn .amwal-bn__coupon-field--error:focus-within { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179, 38, 30, .1); }
+.amwal-bn .amwal-bn__coupon input.amwal-bn__coupon-input { flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: .03em; color: #111; text-transform: uppercase; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.amwal-bn .amwal-bn__coupon input.amwal-bn__coupon-input::placeholder { font-weight: 400; letter-spacing: 0; text-transform: none; color: #9a988f; }
+.amwal-bn .amwal-bn__coupon input.amwal-bn__coupon-input:focus { outline: 0; box-shadow: none; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-apply { flex: none; height: 3.6rem; margin: 0; padding: 0 1.8rem; font-size: 1.4rem; font-weight: 600; color: #fff; background: #111; border: 0; border-radius: .9rem; box-shadow: none; cursor: pointer; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-apply:hover:not(:disabled) { background: #333; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-apply:disabled { opacity: .55; cursor: default; }
+.amwal-bn .amwal-bn__coupon-msg { margin: .6rem .4rem 0; font-size: 1.3rem; color: #b3261e; }
+.amwal-bn .amwal-bn__coupon-card { display: flex; align-items: center; gap: 1rem; min-height: 4.4rem; padding: .6rem .6rem .6rem 1.4rem; font-size: 1.4rem; background: #eaf5ee; border: 1px solid #cfe8d8; border-radius: 1.2rem; }
+.amwal-bn .amwal-bn__coupon-card .amwal-bn__tag { background: #1f7a3a; }
+.amwal-bn .amwal-bn__coupon-chip { text-transform: uppercase; padding: .2rem .9rem; font-weight: 700; letter-spacing: .03em; color: #1f7a3a; background: #fff; border-radius: 99px; }
+.amwal-bn .amwal-bn__coupon-ok { flex: 1 1 auto; font-weight: 500; color: #1f4d2e; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-x { flex: none; width: 3.2rem; height: 3.2rem; margin: 0; padding: 0; font-size: 2.2rem; line-height: 1; color: #1f4d2e; background: transparent; border: 0; border-radius: 50%; box-shadow: none; cursor: pointer; }
+.amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-x:hover { background: rgba(31, 122, 58, .12); }
+@media (max-width: 767px) { .amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-toggle { height: 4.8rem; font-size: 1.5rem; } .amwal-bn .amwal-bn__coupon-field { height: 5.2rem; } .amwal-bn .amwal-bn__coupon input.amwal-bn__coupon-input { font-size: 16px; } .amwal-bn .amwal-bn__coupon button.amwal-bn__coupon-apply { height: 4rem; } }
+.amwal-bn .amwal-bn__welcome-body .amwal-bn__coupon { margin: 1.4rem 0 0; }
+
+/* Payment could not be started */
+.amwal-bn .amwal-bn__foot--error > .amwal-bn__submit, .amwal-bn .amwal-bn__foot--error > .amwal-bn__secure { display: none; }
+.amwal-bn .amwal-bn__foot > .amwal-bn__error { display: grid; grid-template-columns: 3.2rem 1fr; gap: .4rem 1.2rem; margin: 0; padding: 1.4rem; color: #3d3b36; background: #fff; border: 1px solid #f0cfcb; border-radius: 1.4rem; }
+.amwal-bn .amwal-bn__foot > .amwal-bn__error[hidden] { display: none; }
+.amwal-bn .amwal-bn__err-icon { display: flex; align-items: center; justify-content: center; width: 3.2rem; height: 3.2rem; font-size: 1.8rem; font-weight: 800; color: #b3261e; background: #fbe9e7; border-radius: 50%; }
+.amwal-bn .amwal-bn__err-text { display: flex; flex-direction: column; gap: .3rem; font-size: 1.3rem; line-height: 1.4; }
+.amwal-bn .amwal-bn__err-text strong { margin: 0; font-size: 1.5rem; color: #111; }
+.amwal-bn .amwal-bn__err-hint { margin: .2rem 0 0; font-size: 1.2rem; color: #6b6a65; }
+.amwal-bn .amwal-bn__err-actions { grid-column: 1 / -1; display: flex; gap: .8rem; margin-top: .8rem; }
+.amwal-bn button.amwal-bn__err-btn { flex: 1 1 0; height: 4.4rem; margin: 0; padding: 0 1rem; font-size: 1.4rem; font-weight: 600; color: #111; background: #fff; border: 1px solid #d9d7d0; border-radius: 1.2rem; box-shadow: none; cursor: pointer; }
+.amwal-bn button.amwal-bn__err-btn--main { color: #fff; background: #111; border-color: #111; }
+.amwal-bn button.amwal-bn__err-btn:disabled { color: #6b6a65; background: #f3f2ee; cursor: default; }
+
+/* The summary lives inside the scrolling form (same width as every section) and stays pinned on top. */
+.amwal-bn .amwal-bn__fields > .amwal-bn__summary { position: sticky; top: 0; z-index: 3; margin: 0 0 1.4rem; box-shadow: 0 1.4rem 0 0 #f3f2ee, 0 -1.2rem 0 0 #f3f2ee; }
+.amwal-bn .amwal-bn__fields > .amwal-bn__summary[hidden] { display: none; }
+
+/* Something the shopper can fix: a soft note attached to the field, unlike the card for service problems. */
+.amwal-bn .amwal-bn__group--invalid { border-color: #e9b8b2; }
+.amwal-bn .amwal-bn__field-note { display: flex; align-items: flex-start; gap: 1rem; margin: .8rem 0 1.4rem; padding: 1rem 1.2rem; font-size: 1.3rem; line-height: 1.4; color: #6b2a25; background: #fdf1ef; border: 1px solid #f3d5d1; border-radius: 1.2rem; }
+.amwal-bn .amwal-bn__field-note strong { display: block; font-weight: 600; color: #8c1d18; }
+.amwal-bn .amwal-bn__field-note span { display: block; margin-top: .1rem; color: #7d5551; }
+.amwal-bn .amwal-bn__field-note i { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #fbe0dc; position: relative; }
+.amwal-bn .amwal-bn__field-note i::before { content: "!"; position: absolute; inset: 0; color: #b3261e; font: 700 1.2rem/2rem sans-serif; text-align: center; }
+.amwal-bn .amwal-bn__foot > .amwal-bn__field-note { margin: 0 0 1rem; }
+
+
+
+/* Arabic text in our own pop-up and buttons: Tajawal, served from this module (SIL Open Font License). */
+@font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/tajawal-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/tajawal-arabic-700.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/tajawal-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/tajawal-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+.amwal-buy-now[dir="rtl"], .amwal-buy-now[dir="rtl"] *,
+.amwal-bn[dir="rtl"], .amwal-bn[dir="rtl"] *,
+.amwal-resume__card[dir="rtl"], .amwal-resume__card[dir="rtl"] *,
+.amwal-resume-bar[dir="rtl"], .amwal-resume-bar[dir="rtl"] * { font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif; }
+.amwal-bn[dir="rtl"] .amwal-bn__title, .amwal-bn[dir="rtl"] .amwal-bn__submit, .amwal-buy-now[dir="rtl"] .amwal-buy-now__button { font-weight: 700; }
+
+/* Buy now button: text first, a thin arrow at the end (it points the other way in right-to-left). */
+
+/* "Or" line between the Amwal button and the store's own button. */
+.amwal-buy-now .amwal-buy-now__or { display: flex; align-items: center; gap: 1.2rem; margin: 1.4rem 0 .4rem; font-size: 1.3rem; color: #8a887f; text-transform: uppercase; letter-spacing: .06em; }
+.amwal-buy-now .amwal-buy-now__or::before, .amwal-buy-now .amwal-buy-now__or::after { content: ""; flex: 1 1 auto; height: 1px; background: #dcdad3; }
+.amwal-buy-now .amwal-buy-now__or[hidden] { display: none; }
+.box-tocart.amwal-has-buynow .actions { display: block; width: 100%; }
+.box-tocart.amwal-has-buynow .actions .amwal-buy-now { margin: 0 0 1rem; }
+.box-tocart.amwal-has-buynow .actions .tocart { width: 100%; }
+
+/* Phones: smaller logos, all four on one line. */
+@media (max-width: 600px) {
+}
+
+/* Quick checkout button: bold title, then the payment options in one row. */
+.amwal-buy-now .amwal-buy-now__button:not(.amwal-buy-now__button--resume) { flex-direction: column; gap: .5rem; min-height: 6rem; padding: 1rem 1.4rem; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.amwal-buy-now__title { font-size: 1.8rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.amwal-buy-now__options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem; font-size: 1.1rem; line-height: 1.4; color: #f2f2f2; }
+.amwal-buy-now__option { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.amwal-buy-now__option + .amwal-buy-now__option { padding-inline-start: .8rem; border-inline-start: 1px solid #565656; }
+.amwal-buy-now__icon { width: 1.4rem; height: 1.4rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 480px) { .amwal-buy-now__title { font-size: 1.7rem; } }
+/* Arabic (Tajawal) sits high in its line box: lift the icons so they line up with the text. */
+.amwal-buy-now[dir="rtl"] .amwal-buy-now__option { line-height: 1.2; }
+.amwal-buy-now[dir="rtl"] .amwal-buy-now__icon { transform: translateY(-.35rem); }

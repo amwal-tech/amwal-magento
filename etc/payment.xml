@@ -1,6 +1,5 @@
-<?xml version="1.0" ?>
-<payment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Payment:etc/payment.xsd">
+<?xml version="1.0"?>
+<payment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Payment:etc/payment.xsd">
     <groups>
         <group id="amwal_payments_group">
             <label>Amwal Payments</label>
@@ -9,9 +8,6 @@
     <methods>
         <method name="amwal_payments">
             <allow_multiple_address>1</allow_multiple_address>
-        </method>
-        <method name="amwal_payments_apple_pay">
-            <allow_multiple_address>0</allow_multiple_address>
         </method>
         <method name="amwal_payments_bank_installments">
             <allow_multiple_address>1</allow_multiple_address>

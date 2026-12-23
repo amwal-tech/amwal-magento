@@ -2,7 +2,8 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
         <referenceContainer name="content">
-            <block class="Amwal\Payments\Block\Checkout\Success" name="amwal.success.message" template="Amwal_Payments::success/success.phtml"/>
+            <block class="Amwal\Payments\Block\Success\Purchase" name="amwal.ga.purchase" template="Amwal_Payments::ga-purchase.phtml"/>
+            <block name="amwal.clear.cart" template="Amwal_Payments::clear-cart.phtml"/>
         </referenceContainer>
     </body>
 </page>

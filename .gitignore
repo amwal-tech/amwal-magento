@@ -1,23 +1,8 @@
 .DS_Store
-.idea
-
-# dependencies
-view/frontend/web/js/amwal-magento-react-button/node_modules
-view/frontend/web/js/amwal-magento-react-button/dist
-view/frontend/web/js/react-src/node_modules
-view/frontend/web/js/react-src//.pnp
-view/frontend/web/js/react-src/.pnp.js
-
-# testing
-view/frontend/web/js/react-src//coverage
-
-# production
-view/frontend/web/js/react-src//build
-
-# misc
-view/frontend/web/js/react-src/npm-debug.log*
-view/frontend/web/js/react-src/yarn-debug.log*
-view/frontend/web/js/react-src/yarn-error.log*
-
-# PHP Unit test results
+.idea/
+.vscode/
 .phpunit.result.cache
+.phpunit.cache/
+node_modules/
+vendor/
+composer.lock

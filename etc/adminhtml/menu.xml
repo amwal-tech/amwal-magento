@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Amwal_Payments::amwal" title="Amwal" translate="title" module="Amwal_Payments" sortOrder="55"
+             resource="Amwal_Payments::insights"/>
+        <add id="Amwal_Payments::insights" title="Insights" translate="title" module="Amwal_Payments" sortOrder="10"
+             parent="Amwal_Payments::amwal" action="amwal/insights" resource="Amwal_Payments::insights"/>
+        <add id="Amwal_Payments::settings" title="Settings" translate="title" module="Amwal_Payments" sortOrder="30"
+             parent="Amwal_Payments::amwal" action="adminhtml/system_config/edit/section/payment" resource="Amwal_Payments::config"/>
+    </menu>
+</config>

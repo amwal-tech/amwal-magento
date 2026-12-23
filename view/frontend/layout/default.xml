@@ -1,16 +1,17 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Amwal_Payments::css/amwal-modal.css"/>
+        <css src="Amwal_Payments::css/amwal-buy-now.css"/>
+    </head>
     <body>
-        <referenceContainer name="after.body.start">
-            <block template="Amwal_Payments::lib/amwal-checkout-button-script.phtml" name="amwal.checkout.script" />
+        <referenceContainer name="before.body.end">
+            <block class="Amwal\Payments\Block\Widget\Resume" name="amwal.resume"/>
         </referenceContainer>
-        <referenceContainer name="header-wrapper">
-            <block name="amwal.express-checkout.minicart" template="Amwal_Payments::express/checkout-button.phtml">
+        <referenceContainer name="minicart.addons">
+            <block class="Amwal\Payments\Block\Widget\BuyNow" name="amwal.buy.now.minicart">
                 <arguments>
-                    <argument name="view_model" xsi:type="object">
-                        Amwal\Payments\ViewModel\ExpressCheckoutButton
-                    </argument>
-                    <argument name="trigger_context" xsi:type="const">Amwal\Payments\ViewModel\ExpressCheckoutButton::TRIGGER_CONTEXT_MINICART</argument>
+                    <argument name="page" xsi:type="string">minicart</argument>
                 </arguments>
             </block>
         </referenceContainer>

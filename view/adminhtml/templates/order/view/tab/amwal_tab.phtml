@@ -6,12 +6,10 @@
  */
 
 $amwalData = $block->getDecodedAmwalData();
-$orderData = $block->getOrderData();
 $currentOrder = $block->getCurrentOrder();
 $storeStatus = $currentOrder ? $currentOrder->getStatus() : '';
 
 // SVG helper for inline icons
-$svgChevron = '';
 ?>
 
 <?php if (empty($amwalData)): ?>
@@ -21,51 +19,44 @@ $svgChevron = '';
             <path d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
         </svg>
         <div class="amwal-no-data__title"><?= $block->escapeHtml(__('No Amwal Order Data')) ?></div>
-        <div class="amwal-no-data__text"><?= $block->escapeHtml(__('No Amwal payment data is available for this order.')) ?></div>
+        <div class="amwal-no-data__text"><?= $block->escapeHtml($block->getLoadError() ?: (string)__('No Amwal payment data is available for this order.')) ?></div>
     </div>
 <?php else: ?>
 <div class="amwal-tab-container">
 
-    <!-- ========== HEADER BAR ========== -->
-    <div class="amwal-tab-header">
-        <div class="amwal-tab-header__logo">
+    <!-- ========== HERO ========== -->
+    <?php
+    $status = (string)($amwalData['status'] ?? '');
+    $sync = $block->getSyncState();
+    $record = $block->getPaymentRecord();
+    $card = $block->getMaskedCardDisplay();
+    ?>
+    <div class="amwal-hero">
+        <div class="amwal-hero__main">
             <img class="amwal-logo" alt="amwal" src="<?= $block->escapeUrl($block->getViewFileUrl('Amwal_Payments::images/amwal.png')) ?>"/>
+            <div class="amwal-hero__amount"><?= $block->escapeHtml($block->formatCurrency($block->getChargedAmount())) ?></div>
+            <div class="amwal-hero__badges">
+                <span class="amwal-badge <?= $block->escapeHtmlAttr($block->getStatusBadgeClass($status)) ?>"><?= $block->escapeHtml($status ?: (string)__('N/A')) ?></span>
+                <?php if (!empty($amwalData['type'])): ?>
+                    <span class="amwal-type-pill <?= $block->escapeHtmlAttr($block->getTypeBadgeClass($amwalData['type'])) ?>"><?= $block->escapeHtml($amwalData['type']) ?></span>
+                <?php endif; ?>
+                <span class="amwal-hero__method"><?= $block->escapeHtml($block->getPaymentMethodLabel()) ?></span>
+                <?php if ($card): ?>
+                    <span class="amwal-hero__card"><?= $block->escapeHtml($card) ?></span>
+                <?php endif; ?>
+            </div>
+            <?php if (!empty($amwalData['failure_reason'])): ?>
+                <div class="amwal-failure-reason"><?= $block->escapeHtml($amwalData['failure_reason']) ?></div>
+            <?php endif; ?>
         </div>
-
-        <div class="amwal-tab-header__actions">
-            <?php $type = $amwalData['type'] ?? ''; ?>
-            <?php if ($type): ?>
-                <span class="amwal-type-pill <?= $block->escapeHtmlAttr($block->getTypeBadgeClass($type)) ?>">
-                    <?= $block->escapeHtml($type) ?>
-                </span>
-            <?php endif; ?>
-
-            <?php $status = $amwalData['status'] ?? ''; ?>
-            <span class="amwal-badge <?= $block->escapeHtmlAttr($block->getStatusBadgeClass($status)) ?>">
-                <?= $block->escapeHtml($status ?: (string)__('N/A')) ?>
-            </span>
-
-            <?php if ($block->getAmwalOrderUrl()): ?>
-                <a href="<?= $block->escapeUrl($block->getAmwalOrderUrl()) ?>"
-                   target="_blank" class="amwal-btn amwal-btn--outline amwal-btn--sm">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-                        <polyline points="15 3 21 3 21 9"/>
-                        <line x1="10" y1="14" x2="21" y2="3"/>
-                    </svg>
-                    <?= $block->escapeHtml(__('View in Amwal')) ?>
-                </a>
-            <?php endif; ?>
-
+        <div class="amwal-hero__actions">
             <?php if ($block->shouldShowUpdateButton()): ?>
-                <button type="button" class="amwal-btn amwal-btn--primary amwal-btn--sm amwal-order-status-update">
+                <button type="button" class="amwal-btn amwal-btn--primary amwal-order-status-update">
                     <?= $block->escapeHtml(__('Update Order Status')) ?>
                 </button>
             <?php endif; ?>
-
             <?php if (!empty($amwalData['id'])): ?>
-                <button type="button"
-                        class="amwal-btn amwal-btn--outline amwal-btn--sm amwal-resend-webhook-btn"
+                <button type="button" class="amwal-btn amwal-btn--outline amwal-resend-webhook-btn"
                         title="<?= $block->escapeHtmlAttr(__('Resend the webhook for this transaction to re-trigger order processing')) ?>">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="23 4 23 10 17 10"/>
@@ -77,76 +68,104 @@ $svgChevron = '';
         </div>
     </div>
 
-    <!-- ========== SECTION: Transaction Overview ========== -->
-    <div class="amwal-section" data-amwal-section>
-        <div class="amwal-section__header" data-amwal-toggle>
-            <h3 class="amwal-section__title">
-                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="2" y="3" width="20" height="18" rx="2"/>
-                    <line x1="2" y1="9" x2="22" y2="9"/>
-                </svg>
-                <?= $block->escapeHtml(__('Transaction Overview')) ?>
-            </h3>
-            <?= $svgChevron ?>
-        </div>
-        <div class="amwal-section__content">
-            <div class="amwal-kv-grid">
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Amwal Order ID')) ?></span>
-                    <span class="amwal-kv-value amwal-kv-value--mono"><?= $block->escapeHtml($amwalData['id'] ?? (string)__('N/A')) ?></span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Reference ID')) ?></span>
-                    <span class="amwal-kv-value amwal-kv-value--mono"><?= $block->escapeHtml($amwalData['ref_id'] ?? (string)__('N/A')) ?></span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Magento Order ID')) ?></span>
-                    <span class="amwal-kv-value"><?= $block->escapeHtml($amwalData['order_details']['order_id'] ?? (string)__('N/A')) ?></span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Status')) ?></span>
-                    <span class="amwal-kv-value">
-                        <span class="amwal-badge <?= $block->escapeHtmlAttr($block->getStatusBadgeClass($amwalData['status'] ?? '')) ?>">
-                            <?= $block->escapeHtml($amwalData['status'] ?? (string)__('N/A')) ?>
-                        </span>
-                        <?php if (!empty($amwalData['failure_reason'])): ?>
-                            <div class="amwal-failure-reason"><?= $block->escapeHtml($amwalData['failure_reason']) ?></div>
-                        <?php endif; ?>
-                    </span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Transaction Type')) ?></span>
-                    <span class="amwal-kv-value">
-                        <span class="amwal-type-pill <?= $block->escapeHtmlAttr($block->getTypeBadgeClass($amwalData['type'] ?? '')) ?>">
-                            <?= $block->escapeHtml($amwalData['type'] ?? (string)__('N/A')) ?>
-                        </span>
-                    </span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Created At')) ?></span>
-                    <span class="amwal-kv-value"><?= $block->escapeHtml($block->formatDate($amwalData['created_at'] ?? null)) ?></span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Webhook Processed')) ?></span>
-                    <span class="amwal-kv-value">
-                        <?php $webhookProcessed = !empty($orderData['amwal_webhook_processed']); ?>
-                        <span class="amwal-badge <?= $webhookProcessed ? 'amwal-badge--success' : 'amwal-badge--warning' ?>">
-                            <?= $block->escapeHtml($webhookProcessed ? (string)__('Yes') : (string)__('No')) ?>
-                        </span>
-                    </span>
-                </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Store Order Status')) ?></span>
-                    <span class="amwal-kv-value">
-                        <span class="amwal-badge <?= $block->escapeHtmlAttr($block->getStatusBadgeClass($storeStatus)) ?>">
-                            <?= $block->escapeHtml($storeStatus ?: (string)__('N/A')) ?>
-                        </span>
-                    </span>
-                </div>
-            </div>
+    <div class="amwal-sync amwal-sync--<?= $block->escapeHtmlAttr($sync['kind']) ?>">
+        <span class="amwal-sync__icon"><?= $sync['kind'] === 'ok' ? '✓' : '!' ?></span>
+        <div>
+            <div class="amwal-sync__title"><?= $block->escapeHtml($sync['title']) ?></div>
+            <div class="amwal-sync__detail"><?= $block->escapeHtml($sync['detail']) ?></div>
         </div>
     </div>
 
+    <div class="amwal-facts">
+        <div class="amwal-fact">
+            <span class="amwal-fact__label"><?= $block->escapeHtml(__('Amwal order ID')) ?></span>
+            <span class="amwal-fact__value amwal-fact__value--mono">
+                <?= $block->escapeHtml($amwalData['id'] ?? (string)__('N/A')) ?>
+                <?php if (!empty($amwalData['id'])): ?>
+                    <button type="button" class="amwal-copy" data-amwal-copy="<?= $block->escapeHtmlAttr($amwalData['id']) ?>"><?= $block->escapeHtml(__('Copy')) ?></button>
+                <?php endif; ?>
+            </span>
+        </div>
+        <div class="amwal-fact">
+            <span class="amwal-fact__label"><?= $block->escapeHtml(__('Magento order')) ?></span>
+            <span class="amwal-fact__value">#<?= $block->escapeHtml($currentOrder ? $currentOrder->getIncrementId() : '') ?>
+                <span class="amwal-badge <?= $block->escapeHtmlAttr($block->getStatusBadgeClass($storeStatus)) ?>"><?= $block->escapeHtml($storeStatus ?: (string)__('N/A')) ?></span>
+            </span>
+        </div>
+        <div class="amwal-fact">
+            <span class="amwal-fact__label"><?= $block->escapeHtml(__('Paid at')) ?></span>
+            <span class="amwal-fact__value"><?= $block->escapeHtml($currentOrder ? $block->formatJourneyTime((string)$currentOrder->getCreatedAt()) : (string)__('N/A')) ?></span>
+        </div>
+        <div class="amwal-fact">
+            <span class="amwal-fact__label"><?= $block->escapeHtml(__('Amwal transaction')) ?></span>
+            <span class="amwal-fact__value">
+                <?php $txStatus = strtolower((string)($amwalData['status'] ?? '')); $txKey = $txStatus === 'success' ? 'paid' : $txStatus; ?>
+                <?php if ($txStatus !== ''): ?>
+                    <span class="amwal-badge <?= $block->escapeHtmlAttr($block->getRecordBadgeClass($txKey)) ?>"><?= $block->escapeHtml(ucfirst($txKey)) ?></span>
+                <?php else: ?>
+                    <?= $block->escapeHtml(__('N/A')) ?>
+                <?php endif; ?>
+                <?php if ($record && $record->getAttempts() > 1): ?>
+                    <span class="amwal-kv-note"><?= $block->escapeHtml(__('%1 attempts', $record->getAttempts())) ?></span>
+                <?php endif; ?>
+            </span>
+            <?php if ($record && $record->getStatus()->value === 'review' && $record->getMessage()): ?>
+                <span class="amwal-fact__note"><?= $block->escapeHtml($record->getMessage()) ?></span>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- ========== Payment journey (full width) ========== -->
+    <?php $journey = $block->getOrderTimeline(); $steps = $block->getFunnelSteps(); ?>
+    <div class="amwal-journey">
+        <div class="amwal-journey__head">
+            <h3 class="amwal-journey__title"><?= $block->escapeHtml(__('Payment journey')) ?></h3>
+            <?php
+            $firstStep = null; $paidStep = null;
+            foreach ($steps as $st) { if ($st['time'] !== '' && $firstStep === null) { $firstStep = $st['time']; } if ($st['label'] === (string)__('Paid')) { $paidStep = $st['time']; } }
+            $total = $firstStep !== null && $paidStep !== null ? $block->journeyGap($firstStep, $paidStep) : '';
+            ?>
+            <?php if ($total !== ''): ?><span class="amwal-journey__sum"><?= $block->escapeHtml(ltrim($total, '+')) ?> <?= $block->escapeHtml(__('from first step to paid')) ?></span><?php endif; ?>
+        </div>
+        <ol class="amwal-stepper">
+            <?php $firstShown = false; foreach ($steps as $step): ?>
+                <li class="amwal-stepper__step<?= $step['time'] !== '' ? ' is-done' : '' ?><?= !empty($step['warn']) ? ' is-warn' : '' ?>">
+                    <span class="amwal-stepper__dot"><?= $step['time'] !== '' ? '&#10003;' : '&ndash;' ?></span>
+                    <span class="amwal-stepper__label"><?= $block->escapeHtml($step['label']) ?></span>
+                    <span class="amwal-stepper__time"><?php
+                    if ($step['time'] === '') {
+                        echo $block->escapeHtml(__('not recorded'));
+                    } elseif (!$firstShown) {
+                        $firstShown = true;
+                        echo $block->escapeHtml(substr($block->formatJourneyTime($step['time']), -11));
+                    } else {
+                        echo $block->escapeHtml($step['gap'] !== '' ? $step['gap'] : '+0 ' . __('sec'));
+                    }
+                    ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+        <?php if ($journey !== []): ?>
+            <details class="amwal-journey__more">
+                <summary><?= $block->escapeHtml(__('Full timeline (%1 events)', count($journey))) ?></summary>
+                <ul class="amwal-timeline">
+                    <?php $prevTime = null; foreach ($journey as $event): ?>
+                        <li class="amwal-timeline__item amwal-timeline__item--<?= $block->escapeHtmlAttr($event['kind']) ?>">
+                            <div class="amwal-timeline__title"><?= $block->escapeHtml($event['title']) ?></div>
+                            <div class="amwal-timeline__time"><?= $block->escapeHtml($block->formatJourneyTime($event['time'])) ?><?php $gap = $prevTime !== null ? $block->journeyGap($prevTime, $event['time']) : ''; if ($gap !== ''): ?> &middot; <?= $block->escapeHtml($gap) ?><?php endif; ?></div>
+                            <?php if ($event['detail'] !== ''): ?>
+                                <div class="amwal-timeline__detail"><?= $block->escapeHtml($event['detail']) ?></div>
+                            <?php endif; ?>
+                        </li>
+                        <?php $prevTime = $event['time']; ?>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
+        <?php endif; ?>
+    </div>
+
+    <div class="amwal-grid">
+    <div class="amwal-stack">
     <!-- ========== SECTION: Payment Details ========== -->
     <div class="amwal-section" data-amwal-section>
         <div class="amwal-section__header" data-amwal-toggle>
@@ -157,7 +176,6 @@ $svgChevron = '';
                 </svg>
                 <?= $block->escapeHtml(__('Payment Details')) ?>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content">
             <?php $cardDisplay = $block->getMaskedCardDisplay(); ?>
@@ -178,7 +196,7 @@ $svgChevron = '';
             <div class="amwal-kv-grid">
                 <div class="amwal-kv-item">
                     <span class="amwal-kv-label"><?= $block->escapeHtml(__('Payment Method')) ?></span>
-                    <span class="amwal-kv-value"><?= $block->escapeHtml($amwalData['payment_method'] ?? (string)__('N/A')) ?></span>
+                    <span class="amwal-kv-value"><?= $block->escapeHtml($amwalData['payment_method'] ?? $block->getPaymentMethodLabel()) ?></span>
                 </div>
                 <div class="amwal-kv-item">
                     <span class="amwal-kv-label"><?= $block->escapeHtml(__('Payment Option')) ?></span>
@@ -208,76 +226,6 @@ $svgChevron = '';
         </div>
     </div>
 
-    <!-- ========== SECTION: Financial Summary ========== -->
-    <div class="amwal-section" data-amwal-section>
-        <div class="amwal-section__header" data-amwal-toggle>
-            <h3 class="amwal-section__title">
-                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="1" x2="12" y2="23"/>
-                    <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
-                </svg>
-                <?= $block->escapeHtml(__('Financial Summary')) ?>
-            </h3>
-            <?= $svgChevron ?>
-        </div>
-        <div class="amwal-section__content">
-            <div class="amwal-financial-summary">
-                <div class="amwal-financial-row">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Subtotal')) ?></span>
-                    <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($amwalData['amount'] ?? 0)) ?></span>
-                </div>
-
-                <?php $discount = (float)($amwalData['discount'] ?? 0); ?>
-                <?php if ($discount != 0): ?>
-                <div class="amwal-financial-row amwal-financial-row--discount">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Discount')) ?></span>
-                    <span class="amwal-financial-row__value">-<?= $block->escapeHtml($block->formatCurrency($discount)) ?></span>
-                </div>
-                <?php endif; ?>
-
-                <div class="amwal-financial-row">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Shipping')) ?></span>
-                    <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($amwalData['shipping'] ?? 0)) ?></span>
-                </div>
-
-                <div class="amwal-financial-row">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Taxes')) ?></span>
-                    <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($amwalData['taxes'] ?? 0)) ?></span>
-                </div>
-
-                <?php $fees = (float)($amwalData['fees'] ?? 0); ?>
-                <?php if ($fees != 0): ?>
-                <div class="amwal-financial-row">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Fees')) ?></span>
-                    <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($fees)) ?></span>
-                </div>
-                <?php endif; ?>
-
-                <?php $convenienceFee = (float)($amwalData['convenience_fee'] ?? 0); ?>
-                <?php if ($convenienceFee != 0): ?>
-                <div class="amwal-financial-row">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Convenience Fee')) ?></span>
-                    <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($convenienceFee)) ?></span>
-                </div>
-                <?php endif; ?>
-
-                <hr class="amwal-financial-divider">
-
-                <div class="amwal-financial-total">
-                    <span><?= $block->escapeHtml(__('Total')) ?></span>
-                    <span class="amwal-financial-total__value"><?= $block->escapeHtml($block->formatCurrency($amwalData['total_amount'] ?? 0)) ?></span>
-                </div>
-
-                <?php if (isset($amwalData['payment_amount']) && $amwalData['payment_amount'] != ($amwalData['total_amount'] ?? 0)): ?>
-                <div class="amwal-financial-row" style="margin-top: 8px; border-top: 1px dashed var(--amwal-border); padding-top: 12px;">
-                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Payment Amount')) ?></span>
-                    <span class="amwal-financial-row__value" style="font-weight: 600;"><?= $block->escapeHtml($block->formatCurrency($amwalData['payment_amount'])) ?></span>
-                </div>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
     <!-- ========== SECTION: Installment (conditional) ========== -->
     <?php if ($block->hasInstallment()): ?>
     <div class="amwal-section" data-amwal-section>
@@ -291,7 +239,6 @@ $svgChevron = '';
                 </svg>
                 <?= $block->escapeHtml(__('Installment Details')) ?>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content">
             <div class="amwal-kv-grid">
@@ -314,6 +261,66 @@ $svgChevron = '';
     </div>
     <?php endif; ?>
 
+
+    </div>
+    <div class="amwal-stack">
+    <!-- ========== SECTION: Amounts ========== -->
+    <div class="amwal-section" data-amwal-section>
+        <div class="amwal-section__header" data-amwal-toggle>
+            <h3 class="amwal-section__title">
+                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                <?= $block->escapeHtml(__('Order and amounts')) ?>
+            </h3>
+        </div>
+        <div class="amwal-section__content">
+            <?php $orderItems = $block->getOrderItems(); ?>
+            <?php if (!empty($orderItems)): ?>
+                <div class="amwal-two-col__block-title"><?= $block->escapeHtml(__('Items')) ?></div>
+                <?php foreach ($orderItems as $item): ?>
+                    <div class="amwal-financial-row amwal-financial-row--plain">
+                        <span class="amwal-financial-row__label"><?= $block->escapeHtml(($item['name'] ?? (string)__('N/A')) . ' × ' . (int)($item['quantity'] ?? 0)) ?></span>
+                        <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($item['total'] ?? 0)) ?></span>
+                    </div>
+                <?php endforeach; ?>
+                <div class="amwal-subhead"></div>
+            <?php endif; ?>
+            <?php $fin = $block->getFinancials(); ?>
+            <div class="amwal-amounts">
+                <?php foreach ([(string)__('Order (Magento)') => $fin['order'], (string)__('Settlement (Amwal)') => $fin['settlement']] as $title => $rows): ?>
+                    <div class="amwal-amounts__col">
+                        <div class="amwal-two-col__block-title"><?= $block->escapeHtml($title) ?></div>
+                        <?php foreach ($rows as $row): ?>
+                            <?php $kind = $row[2] ?? ''; ?>
+                            <div class="amwal-financial-row amwal-financial-row--<?= $block->escapeHtmlAttr($kind ?: 'plain') ?>">
+                                <span class="amwal-financial-row__label"><?= $block->escapeHtml($row[0]) ?></span>
+                                <span class="amwal-financial-row__value"><?= $kind === 'minus' || $kind === 'discount' ? '−' : '' ?><?= $block->escapeHtml($block->formatCurrency(abs($row[1]))) ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <?php if ($block->hasRefundInfo()): ?>
+                <?php $isRefundable = !empty($amwalData['is_refundable']); ?>
+                <div class="amwal-subhead"></div>
+                <div class="amwal-two-col__block-title"><?= $block->escapeHtml(__('Refunds')) ?></div>
+                <div class="amwal-financial-row amwal-financial-row--plain">
+                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Refunded Amount')) ?></span>
+                    <span class="amwal-financial-row__value"><?= $block->escapeHtml($block->formatCurrency($amwalData['refunded_amount'] ?? 0)) ?></span>
+                </div>
+                <div class="amwal-financial-row amwal-financial-row--plain">
+                    <span class="amwal-financial-row__label"><?= $block->escapeHtml(__('Refundable')) ?></span>
+                    <span class="amwal-badge <?= $isRefundable ? 'amwal-badge--success' : 'amwal-badge--default' ?>"><?= $block->escapeHtml($isRefundable ? (string)__('Yes') : (string)__('No')) ?></span>
+                </div>
+            <?php endif; ?>
+            <?php if ($fin['note']): ?>
+                <div class="amwal-amounts__note">! <?= $block->escapeHtml($fin['note']) ?></div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+
+    </div>
+    <div class="amwal-stack">
     <!-- ========== SECTION: Customer Information ========== -->
     <div class="amwal-section" data-amwal-section>
         <div class="amwal-section__header" data-amwal-toggle>
@@ -322,9 +329,8 @@ $svgChevron = '';
                     <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                 </svg>
-                <?= $block->escapeHtml(__('Customer Information')) ?>
+                <?= $block->escapeHtml(__('Customer and delivery')) ?>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content">
             <div class="amwal-kv-grid">
@@ -337,8 +343,9 @@ $svgChevron = '';
                 <div class="amwal-kv-item">
                     <span class="amwal-kv-label"><?= $block->escapeHtml(__('Email')) ?></span>
                     <span class="amwal-kv-value">
-                        <?php if (!empty($amwalData['client_email'])): ?>
-                            <a href="mailto:<?= $block->escapeHtmlAttr($amwalData['client_email']) ?>"><?= $block->escapeHtml($amwalData['client_email']) ?></a>
+                        <?php $contactEmail = (string)($amwalData['client_email'] ?? '') ?: (string)($currentOrder ? $currentOrder->getCustomerEmail() : ''); ?>
+                        <?php if ($contactEmail !== ''): ?>
+                            <a href="mailto:<?= $block->escapeHtmlAttr($contactEmail) ?>"><?= $block->escapeHtml($contactEmail) ?></a>
                         <?php else: ?>
                             <?= $block->escapeHtml((string)__('N/A')) ?>
                         <?php endif; ?>
@@ -347,8 +354,9 @@ $svgChevron = '';
                 <div class="amwal-kv-item">
                     <span class="amwal-kv-label"><?= $block->escapeHtml(__('Phone')) ?></span>
                     <span class="amwal-kv-value">
-                        <?php if (!empty($amwalData['client_phone_number'])): ?>
-                            <a href="tel:<?= $block->escapeHtmlAttr($amwalData['client_phone_number']) ?>"><?= $block->escapeHtml($amwalData['client_phone_number']) ?></a>
+                        <?php $contactPhone = (string)($amwalData['client_phone_number'] ?? '') ?: (string)($currentOrder && $currentOrder->getShippingAddress() ? $currentOrder->getShippingAddress()->getTelephone() : ''); ?>
+                        <?php if ($contactPhone !== ''): ?>
+                            <a href="tel:<?= $block->escapeHtmlAttr($contactPhone) ?>"><?= $block->escapeHtml($contactPhone) ?></a>
                         <?php else: ?>
                             <?= $block->escapeHtml((string)__('N/A')) ?>
                         <?php endif; ?>
@@ -367,26 +375,11 @@ $svgChevron = '';
                     </span>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- ========== SECTION: Shipping & Address ========== -->
-    <div class="amwal-section" data-amwal-section>
-        <div class="amwal-section__header" data-amwal-toggle>
-            <h3 class="amwal-section__title">
-                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
-                    <circle cx="12" cy="10" r="3"/>
-                </svg>
-                <?= $block->escapeHtml(__('Shipping & Address')) ?>
-            </h3>
-            <?= $svgChevron ?>
-        </div>
-        <div class="amwal-section__content">
+            <div class="amwal-subhead"></div>
             <div class="amwal-two-col">
                 <div>
                     <div class="amwal-two-col__block-title"><?= $block->escapeHtml(__('Shipping Method')) ?></div>
-                    <?php $shipping = $amwalData['shipping_details'] ?? []; ?>
+                    <?php $shipping = $block->getShippingDetails(); ?>
                     <?php if (!empty($shipping)): ?>
                         <div class="amwal-kv-grid" style="border: 1px solid #f3f4f6; border-radius: 6px; overflow: hidden;">
                             <div class="amwal-kv-item">
@@ -410,106 +403,48 @@ $svgChevron = '';
         </div>
     </div>
 
-    <!-- ========== SECTION: Order Items ========== -->
-    <?php $orderItems = $block->getOrderItems(); ?>
-    <?php if (!empty($orderItems)): ?>
-    <div class="amwal-section" data-amwal-section>
-        <div class="amwal-section__header" data-amwal-toggle>
-            <h3 class="amwal-section__title">
-                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-                    <line x1="3" y1="6" x2="21" y2="6"/>
-                    <path d="M16 10a4 4 0 01-8 0"/>
-                </svg>
-                <?= $block->escapeHtml(__('Order Items')) ?>
-                <span class="amwal-badge amwal-badge--default" style="font-size: 11px;"><?= count($orderItems) ?></span>
-            </h3>
-            <?= $svgChevron ?>
-        </div>
-        <div class="amwal-section__content" style="padding: 0;">
-            <table class="amwal-items-table">
-                <thead>
-                    <tr>
-                        <th style="width: 60px;"></th>
-                        <th><?= $block->escapeHtml(__('Product')) ?></th>
-                        <th style="width: 80px; text-align: center;"><?= $block->escapeHtml(__('Qty')) ?></th>
-                        <th style="width: 120px; text-align: right;"><?= $block->escapeHtml(__('Total')) ?></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($orderItems as $item): ?>
-                    <tr>
-                        <td>
-                            <?php if (!empty($item['image'])): ?>
-                                <img src="<?= $block->escapeUrl($item['image']) ?>"
-                                     alt="<?= $block->escapeHtmlAttr($item['name'] ?? '') ?>"
-                                     class="amwal-items-table__img">
-                            <?php endif; ?>
-                        </td>
-                        <td class="amwal-items-table__name">
-                            <?php if (!empty($item['url'])): ?>
-                                <a href="<?= $block->escapeUrl($item['url']) ?>" target="_blank">
-                                    <?= $block->escapeHtml($item['name'] ?? (string)__('N/A')) ?>
-                                </a>
-                            <?php else: ?>
-                                <?= $block->escapeHtml($item['name'] ?? (string)__('N/A')) ?>
-                            <?php endif; ?>
-                        </td>
-                        <td style="text-align: center;"><?= (int)($item['quantity'] ?? 0) ?></td>
-                        <td style="text-align: right; font-family: monospace;"><?= $block->escapeHtml($block->formatCurrency($item['total'] ?? 0)) ?></td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
 
-            <!-- Order Meta -->
-            <div class="amwal-meta-row" style="padding: 12px 20px; border-top: 1px solid #f3f4f6;">
-                <span>
-                    <strong><?= $block->escapeHtml(__('Order Position:')) ?></strong>
-                    <?= $block->escapeHtml($amwalData['order_details']['order_position'] ?? (string)__('N/A')) ?>
-                </span>
-                <span class="amwal-meta-row__separator"></span>
-                <span>
-                    <strong><?= $block->escapeHtml(__('Plugin Version:')) ?></strong>
-                    <?= $block->escapeHtml($amwalData['order_details']['plugin_version'] ?? (string)__('N/A')) ?>
-                    <a href="https://github.com/amwal-tech/amwal-magento/releases" target="_blank" class="amwal-link" style="margin-left: 4px;">
-                        <?= $block->escapeHtml(__('Check Updates')) ?>
-                    </a>
-                </span>
-            </div>
-        </div>
     </div>
-    <?php endif; ?>
-
-    <!-- ========== SECTION: Refund Info (conditional) ========== -->
-    <?php if ($block->hasRefundInfo()): ?>
+    </div>
+    <!-- ========== SECTION: Errors (conditional) ========== -->
+    <?php $orderErrors = $block->getOrderErrors(); ?>
+    <?php if (!empty($orderErrors)): ?>
     <div class="amwal-section" data-amwal-section>
-        <div class="amwal-section__header" data-amwal-toggle>
-            <h3 class="amwal-section__title">
-                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="23 4 23 10 17 10"/>
-                    <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+        <div class="amwal-section__header" data-amwal-toggle style="background: #fef2f2; border-color: #fecaca;">
+            <h3 class="amwal-section__title" style="color: #991b1b;">
+                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
                 </svg>
-                <?= $block->escapeHtml(__('Refund Information')) ?>
+                <?= $block->escapeHtml(__('Order Errors')) ?>
+                <span class="amwal-badge amwal-badge--danger" style="font-size: 11px;"><?= count($orderErrors) ?></span>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content">
-            <div class="amwal-kv-grid">
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Refunded Amount')) ?></span>
-                    <span class="amwal-kv-value"><?= $block->escapeHtml($block->formatCurrency($amwalData['refunded_amount'] ?? 0)) ?></span>
+            <?php foreach ($orderErrors as $error): ?>
+            <div class="amwal-error-row">
+                <svg class="amwal-error-row__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <div class="amwal-error-row__text">
+                    <?php if (is_array($error) && !empty($error['type'])): ?>
+                        <span class="amwal-error-row__type"><?= $block->escapeHtml($error['type']) ?>:</span>
+                    <?php endif; ?>
+                    <?php if (is_array($error)): ?>
+                        <?= $block->escapeHtml($error['message'] ?? $error['errorMsg'] ?? $error['description'] ?? (string)__('Unknown error')) ?>
+                    <?php else: ?>
+                        <?= $block->escapeHtml((string)$error) ?>
+                    <?php endif; ?>
                 </div>
-                <div class="amwal-kv-item">
-                    <span class="amwal-kv-label"><?= $block->escapeHtml(__('Refundable')) ?></span>
-                    <span class="amwal-kv-value">
-                        <?php $isRefundable = !empty($amwalData['is_refundable']); ?>
-                        <span class="amwal-badge <?= $isRefundable ? 'amwal-badge--success' : 'amwal-badge--default' ?>">
-                            <?= $block->escapeHtml($isRefundable ? (string)__('Yes') : (string)__('No')) ?>
-                        </span>
-                    </span>
-                </div>
+                <a href="mailto:support@amwal.tech?subject=<?= $block->escapeHtmlAttr(urlencode('Support Request for Order ' . ($amwalData['id'] ?? ''))) ?>"
+                   class="amwal-btn amwal-btn--outline amwal-btn--sm" style="flex-shrink: 0;">
+                    <?= $block->escapeHtml(__('Contact Support')) ?>
+                </a>
             </div>
+            <?php endforeach; ?>
         </div>
     </div>
     <?php endif; ?>
@@ -524,7 +459,6 @@ $svgChevron = '';
                 </svg>
                 <?= $block->escapeHtml(__('Merchant Information')) ?>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content">
             <div class="amwal-kv-grid">
@@ -556,52 +490,8 @@ $svgChevron = '';
         </div>
     </div>
 
-    <!-- ========== SECTION: Errors (conditional) ========== -->
-    <?php $orderErrors = $block->getOrderErrors(); ?>
-    <?php if (!empty($orderErrors)): ?>
-    <div class="amwal-section" data-amwal-section>
-        <div class="amwal-section__header" data-amwal-toggle style="background: #fef2f2; border-color: #fecaca;">
-            <h3 class="amwal-section__title" style="color: #991b1b;">
-                <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="15" y1="9" x2="9" y2="15"/>
-                    <line x1="9" y1="9" x2="15" y2="15"/>
-                </svg>
-                <?= $block->escapeHtml(__('Order Errors')) ?>
-                <span class="amwal-badge amwal-badge--danger" style="font-size: 11px;"><?= count($orderErrors) ?></span>
-            </h3>
-            <?= $svgChevron ?>
-        </div>
-        <div class="amwal-section__content">
-            <?php foreach ($orderErrors as $error): ?>
-            <div class="amwal-error-row">
-                <svg class="amwal-error-row__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                    <line x1="12" y1="9" x2="12" y2="13"/>
-                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
-                <div class="amwal-error-row__text">
-                    <?php if (is_array($error) && !empty($error['type'])): ?>
-                        <span class="amwal-error-row__type"><?= $block->escapeHtml($error['type']) ?>:</span>
-                    <?php endif; ?>
-                    <?php if (is_array($error)): ?>
-                        <?= $block->escapeHtml($error['message'] ?? $error['errorMsg'] ?? $error['description'] ?? (string)__('Unknown error')) ?>
-                    <?php else: ?>
-                        <?= $block->escapeHtml((string)$error) ?>
-                    <?php endif; ?>
-                </div>
-                <a href="mailto:support@amwal.tech?subject=<?= urlencode('Support Request for Order ' . ($amwalData['id'] ?? '')) ?>"
-                   class="amwal-btn amwal-btn--outline amwal-btn--sm" style="flex-shrink: 0;">
-                    <?= $block->escapeHtml(__('Contact Support')) ?>
-                </a>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-    <?php endif; ?>
-
     <!-- ========== SECTION: Support & Troubleshooting ========== -->
-    <div class="amwal-section" data-amwal-section>
+    <div class="amwal-section amwal-section--collapsed" data-amwal-section>
         <div class="amwal-section__header" data-amwal-toggle>
             <h3 class="amwal-section__title">
                 <svg class="amwal-section__title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -609,7 +499,6 @@ $svgChevron = '';
                 </svg>
                 <?= $block->escapeHtml(__('Support & Troubleshooting')) ?>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content">
             <div style="display: flex; align-items: flex-start; gap: 16px; padding: 8px 0;">
@@ -696,7 +585,6 @@ $svgChevron = '';
                 <?= $block->escapeHtml(__('Webhook Logs')) ?>
                 <span class="amwal-badge amwal-badge--default" style="font-size: 11px;"><?= count($webhookLogs) ?></span>
             </h3>
-            <?= $svgChevron ?>
         </div>
         <div class="amwal-section__content" style="padding: 0;">
             <?php if (empty($webhookLogs)): ?>
@@ -781,106 +669,74 @@ require(['jquery', 'mage/translate'], function($, $t) {
         $section.toggleClass('amwal-section--collapsed');
     });
 
-    // ---- Update Order Status ----
-    <?php
-    $amwalDataForJs = $block->getDecodedAmwalData();
-    $jsConfig = [
-        'orderId'      => $currentOrder ? $currentOrder->getIncrementId() : '',
-        'amwalOrderId' => $amwalDataForJs['id'] ?? '',
-        'refId'        => $amwalDataForJs['ref_id'] ?? '',
-        'amwalStatus'  => $amwalDataForJs['status'] ?? '',
-        'storeStatus'  => $storeStatus,
-    ];
-    ?>
-    var config = <?= json_encode($jsConfig) ?>;
+    // ---- Admin actions (order sync / resend webhook) ----
+    var config = JSON.parse('<?= $block->escapeJs(json_encode(['orderId' => $currentOrder ? (int)$currentOrder->getEntityId() : 0])) ?>');
+    var urls = JSON.parse('<?= $block->escapeJs(json_encode(['sync' => $block->getSyncUrl(), 'resend' => $block->getResendWebhookUrl()])) ?>');
 
-    // ---- Resend Webhook ----
-    var resendWebhookUrl = <?= json_encode($block->getResendWebhookUrl()) ?>;
-
-    $(document).on('click', '.amwal-resend-webhook-btn', function() {
-        var $btn = $(this);
+    function amwalAction(url, $btn, busyText, confirmText) {
         var originalHtml = $btn.html();
 
-        if (!confirm($t('Are you sure you want to resend the webhook for this transaction? This will re-trigger webhook processing.'))) {
+        if (confirmText && !confirm(confirmText)) {
             return;
         }
 
-        $btn.prop('disabled', true).html(
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="amwal-spin"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> ' +
-            $t('Resending...')
-        );
+        $btn.prop('disabled', true).text(busyText);
 
         $.ajax({
-            url: resendWebhookUrl,
+            url: url,
             type: 'POST',
             dataType: 'json',
-            data: {
-                amwal_order_id: config.amwalOrderId,
-                magento_order_id: config.orderId,
-                form_key: window.FORM_KEY
-            },
-            success: function(data) {
-                if (data.success) {
-                    $btn.removeClass('amwal-btn--outline').addClass('amwal-btn--success');
-                    $btn.html(
-                        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> ' +
-                        $t('Webhook Resent!')
-                    );
-                    setTimeout(function() {
-                        location.reload();
-                    }, 2000);
-                } else {
-                    alert(data.message || $t('Failed to resend webhook.'));
-                    $btn.prop('disabled', false).html(originalHtml);
-                }
-            },
-            error: function(xhr) {
-                var msg = $t('An error occurred while resending the webhook.');
-                try {
-                    var resp = JSON.parse(xhr.responseText);
-                    if (resp.message) msg = resp.message;
-                } catch(e) {}
-                alert(msg);
+            data: {order_id: config.orderId, form_key: window.FORM_KEY}
+        }).done(function(data) {
+            if (data.message) {
+                alert(data.message);
+            }
+            if (data.success) {
+                location.reload();
+            } else {
                 $btn.prop('disabled', false).html(originalHtml);
             }
-        });
-    });
+        }).fail(function(xhr) {
+            var msg = $t('The action failed. Please try again.');
 
-    // Bind handler if the button exists (PHP shouldShowUpdateButton() controls visibility)
-    var failedStatuses = ['fail', 'failed', 'expired', 'cancelled'];
-    var pendingStatuses = ['pending', 'pending_payment'];
-    var shouldBind = (config.amwalStatus === 'success' && config.storeStatus !== 'processing')
-        || (failedStatuses.indexOf(config.amwalStatus) !== -1 && pendingStatuses.indexOf(config.storeStatus) !== -1);
-
-    if (shouldBind) {
-        $(document).on('click', '.amwal-order-status-update', function() {
-            var $btn = $(this);
-            $btn.prop('disabled', true).text($t('Updating...'));
-
-            fetch('/rest/V1/amwal/order/status', {
-                method: 'POST',
-                body: JSON.stringify({
-                    order_id: config.orderId,
-                    amwal_order_id: config.amwalOrderId,
-                    ref_id: config.refId
-                }),
-                headers: {
-                    'Content-type': 'application/json; charset=UTF-8'
-                }
-            })
-            .then(function(response) { return response.json(); })
-            .then(function(data) {
-                if (data.message) {
-                    alert(data.message);
-                }
-                location.reload();
-            })
-            .catch(function() {
-                alert($t('An error occurred while updating the order status.'));
-                $btn.prop('disabled', false).text($t('Update Order Status'));
-            });
+            try {
+                msg = JSON.parse(xhr.responseText).message || msg;
+            } catch (e) {}
+            alert(msg);
+            $btn.prop('disabled', false).html(originalHtml);
         });
     }
+
+    $(document).on('click', '.amwal-order-status-update', function() {
+        amwalAction(urls.sync, $(this), $t('Updating...'), '');
+    });
+
+    $(document).on('click', '.amwal-resend-webhook-btn', function() {
+        amwalAction(
+            urls.resend,
+            $(this),
+            $t('Resending...'),
+            $t('Are you sure you want to resend the webhook for this transaction? This will re-trigger webhook processing.')
+        );
+    });
+
+    // ---- Copy buttons ----
+    $(document).on('click', '[data-amwal-copy]', function() {
+        var $btn = $(this), value = $btn.data('amwal-copy') + '';
+        var done = function() {
+            var original = $btn.data('label') || $btn.text();
+            $btn.data('label', original).text($t('Copied'));
+            setTimeout(function() { $btn.text(original); }, 1500);
+        };
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(value).then(done);
+        } else {
+            var tmp = $('<input>').val(value).appendTo('body').select();
+            document.execCommand('copy');
+            tmp.remove();
+            done();
+        }
+    });
 
     // ---- Support: Email button ----
     $(document).on('click', '#amwal-support-email-btn', function(e) {

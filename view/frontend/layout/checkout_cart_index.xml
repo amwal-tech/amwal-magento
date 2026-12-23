@@ -1,31 +1,23 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Amwal_Payments::css/amwal-widget.css"/>
+        <css src="Amwal_Payments::css/amwal-modal.css"/>
+        <css src="Amwal_Payments::css/amwal-buy-now.css"/>
+    </head>
     <body>
         <referenceContainer name="cart.summary">
-            <block class="Amwal\Payments\Block\Product\View\Promotion"
-                   name="checkout.cart.amwal.promotion"
-                   as="cart_amwal_promotion"
-                   ifconfig="payment/amwal_payments/cart_promotions"
-                   template="Amwal_Payments::product/promotion.phtml"
-                   cacheable="false"
-                   before="checkout.cart.methods.bottom">
-                <action method="setIsOnShoppingCartPage" />
+            <block class="Amwal\Payments\Block\Widget\Installments" name="amwal.installment.widget" after="checkout.cart.totals.container">
+                <arguments>
+                    <argument name="page" xsi:type="string">cart</argument>
+                </arguments>
             </block>
         </referenceContainer>
         <referenceContainer name="checkout.cart.methods">
-            <block class="Amwal\Payments\Block\ExpressCheckoutCartButton"
-                   name="checkout.cart.methods.amwal.payments"
-                   template="Amwal_Payments::express/checkout-button.phtml">
+            <block class="Amwal\Payments\Block\Widget\BuyNow" name="amwal.buy.now.cart" before="checkout.cart.methods.onepage.bottom">
                 <arguments>
-                    <argument name="view_model" xsi:type="object">
-                        Amwal\Payments\ViewModel\ExpressCheckoutButton
-                    </argument>
-                    <argument name="trigger_context" xsi:type="const">Amwal\Payments\ViewModel\ExpressCheckoutButton::TRIGGER_CONTEXT_CART</argument>
+                    <argument name="page" xsi:type="string">cart</argument>
                 </arguments>
-                <action method="setData">
-                    <argument name="key" xsi:type="string">cache_lifetime</argument>
-                    <argument name="value" xsi:type="boolean">false</argument>
-                </action>
             </block>
         </referenceContainer>
     </body>

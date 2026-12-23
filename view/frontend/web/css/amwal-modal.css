@@ -1,0 +1,17 @@
+body.amwal-modal-open { overflow: hidden; }
+.amwal-modal { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 1.6rem; background: rgba(15, 15, 15, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: amwal-fade .18s ease-out; }
+.amwal-modal--closing { opacity: 0; transition: opacity .18s; }
+.amwal-modal__card { position: relative; width: 100%; max-width: 560px; height: min(860px, 94vh); background: #f3f2ee; border-radius: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); overflow: hidden; animation: amwal-pop .22s ease-out; }
+.amwal-modal__frame { display: block; width: 100%; height: 100%; border: 0; }
+.amwal-modal__loader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #f3f2ee; }
+.amwal-modal__loader span { width: 3.6rem; height: 3.6rem; border: 3px solid #d8d6cf; border-top-color: #111; border-radius: 50%; animation: amwal-spin .8s linear infinite; }
+@media (max-width: 600px) {
+    .amwal-modal { align-items: flex-end; padding: 0; }
+    .amwal-modal__card { max-width: none; height: 94vh; border-radius: 22px 22px 0 0; animation: amwal-sheet .25s ease-out; }
+}
+/* The address form's own card and overlay turned into the payment frame: no second animation. */
+.amwal-modal--adopted, .amwal-modal__card--adopted { animation: none; }
+@keyframes amwal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes amwal-pop { from { transform: translateY(12px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes amwal-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes amwal-spin { to { transform: rotate(360deg); } }
