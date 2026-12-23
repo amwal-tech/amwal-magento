@@ -84,10 +84,6 @@ class BuyNow extends Template
             'otp' => $this->config->isQuickCheckoutOtpEnabled((int)$store->getWebsiteId()),
             'otpTestCode' => $this->config->isSandbox((int)$store->getWebsiteId()) ? '1111' : '',
             'ratesUrl' => $this->getUrl('amwal/payment/rates', ['_secure' => true]),
-            'installments' => $this->config->isMethodActive(
-                Config::METHOD_BANK_INSTALLMENTS,
-                (int)$store->getWebsiteId()
-            ),
         ];
     }
 

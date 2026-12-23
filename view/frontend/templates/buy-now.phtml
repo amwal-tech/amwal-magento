@@ -13,12 +13,10 @@ if ($config === null) {
                 <svg class="amwal-buy-now__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 15h4"/></svg>
                 <?= $block->escapeHtml(__('Pay in full')) ?>
             </span>
-            <?php if (!empty($config['installments'])): ?>
-                <span class="amwal-buy-now__option">
-                    <svg class="amwal-buy-now__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h2m4 0h2m-8 3h2"/></svg>
-                    <?= $block->escapeHtml(__('Bank installments')) ?>
-                </span>
-            <?php endif; ?>
+            <span class="amwal-buy-now__option">
+                <svg class="amwal-buy-now__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h2m4 0h2m-8 3h2"/></svg>
+                <?= $block->escapeHtml(__('Bank installments')) ?>
+            </span>
         </span>
     </button>
     <p class="amwal-buy-now__error" data-role="amwal-buy-now-error" role="alert" hidden></p>

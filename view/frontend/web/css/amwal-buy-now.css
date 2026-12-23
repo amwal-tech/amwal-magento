@@ -12,7 +12,7 @@
 .amwal-bn__bar { position: relative; display: flex; align-items: center; justify-content: center; flex: none; padding: 2rem 2.4rem 0; min-height: 4.6rem; }
 .amwal-bn__close { position: absolute; top: 1.8rem; inset-inline-end: 2rem; width: 3rem; height: 3rem; padding: 0; font-size: 2.4rem; line-height: 1; color: #111; background: none; border: 0; cursor: pointer; }
 .amwal-bn__logo { display: block; height: 2.2rem; width: auto; }
-.amwal-bn__head { flex: none; padding: 2.4rem 2.4rem 0; }
+.amwal-bn__head { flex: none; padding: 2.4rem 2.4rem .8rem; }
 .amwal-bn__title { margin: 0 0 .6rem; font-size: 2.4rem; font-weight: 800; letter-spacing: -.02em; }
 .amwal-bn__sub { margin: 0; font-size: 1.5rem; color: #6b6a65; }
 .amwal-bn__fields { flex: 1 1 auto; overflow: auto; padding: 1.2rem 2.4rem 1.6rem; }
@@ -157,7 +157,7 @@
 
 /* Order summary sheet */
 .amwal-bn__summary { flex: none; margin: 1.4rem 2.4rem 0; background: #fff; border: 1px solid #e3e1da; border-radius: 14px; overflow: hidden; }
-.amwal-bn .amwal-bn__summary-toggle { display: flex; align-items: center; gap: .8rem; width: 100%; padding: 1.2rem 1.4rem; font-size: 1.4rem; color: #111; text-align: start; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
+.amwal-bn .amwal-bn__summary-toggle { display: flex; align-items: center; gap: .8rem; width: 100%; padding: 1.4rem 1.6rem; font-size: 1.4rem; color: #111; text-align: start; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
 .amwal-bn__summary-title { font-weight: 700; }
 .amwal-bn__summary-count { flex: 1 1 auto; color: #6b6a65; }
 .amwal-bn__summary-total { font-weight: 800; }
@@ -185,7 +185,7 @@
     .amwal-bn__bar { padding-top: 2.2rem; touch-action: none; }
     .amwal-bn__grab { display: block; position: absolute; top: .8rem; left: 50%; width: 4.2rem; height: .5rem; margin-left: -2.1rem; background: #cfcdc5; border-radius: 99px; }
     .amwal-bn__close { top: 1.6rem; width: 3.6rem; height: 3.6rem; background: rgba(0, 0, 0, .06); border-radius: 50%; }
-    .amwal-bn__head { padding: 1.4rem 1.8rem 0; }
+    .amwal-bn__head { padding: 1.4rem 1.8rem .6rem; }
     .amwal-bn__title { font-size: 2.2rem; }
     .amwal-bn__fields { padding: .6rem 1.6rem 1.2rem; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .amwal-bn__summary { margin: 1.2rem 1.6rem 0; }
@@ -274,7 +274,7 @@
 .amwal-bn .amwal-bn__row input[name=postcode]::placeholder { text-transform: none; }
 
 /* Discount code */
-.amwal-bn .amwal-bn__coupon { flex: none; margin: 0 0 1.4rem; padding: 0; }
+.amwal-bn .amwal-bn__coupon { flex: none; margin: 0 0 1.6rem; padding: 0; }
 .amwal-bn .amwal-bn__tag { flex: none; width: 1.8rem; height: 1.8rem; background: #6b6963; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2'/%3E%3C/svg%3E") center / contain no-repeat; }
 .amwal-bn .amwal-bn__plus { position: relative; flex: none; width: 1.4rem; height: 1.4rem; }
 .amwal-bn .amwal-bn__plus::before, .amwal-bn .amwal-bn__plus::after { content: ""; position: absolute; top: 50%; left: 50%; background: #6b6963; border-radius: 2px; transform: translate(-50%, -50%); }
@@ -316,7 +316,7 @@
 .amwal-bn button.amwal-bn__err-btn:disabled { color: #6b6a65; background: #f3f2ee; cursor: default; }
 
 /* The summary lives inside the scrolling form (same width as every section) and stays pinned on top. */
-.amwal-bn .amwal-bn__fields > .amwal-bn__summary { position: sticky; top: 0; z-index: 3; margin: 0 0 1rem; box-shadow: 0 1.2rem 0 0 #f3f2ee, 0 -1.2rem 0 0 #f3f2ee; }
+.amwal-bn .amwal-bn__fields > .amwal-bn__summary { position: sticky; top: 0; z-index: 3; margin: 0 0 1.4rem; box-shadow: 0 1.4rem 0 0 #f3f2ee, 0 -1.2rem 0 0 #f3f2ee; }
 .amwal-bn .amwal-bn__fields > .amwal-bn__summary[hidden] { display: none; }
 
 /* Something the shopper can fix: a soft note attached to the field, unlike the card for service problems. */
